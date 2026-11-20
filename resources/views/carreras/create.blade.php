@@ -19,6 +19,18 @@
                 @error('codigo')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
+            <div class="mb-3">
+                <label for="periodicidad" class="form-label">Periodo académico de la carrera</label>
+                <select name="periodicidad" id="periodicidad" class="form-select @error('periodicidad') is-invalid @enderror" required>
+                    <option value="">Seleccione una periodicidad</option>
+                    @foreach(\App\Models\Carrera::PERIODICIDADES as $valor => $nombre)
+                        <option value="{{ $valor }}" @selected(old('periodicidad') === $valor)>{{ $nombre }}</option>
+                    @endforeach
+                </select>
+                @error('periodicidad')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                <div class="form-text">Esta periodicidad se aplicará automáticamente a los proyectos de esta carrera.</div>
+            </div>
+
             <button type="submit" class="btn btn-primary">Guardar</button>
             <a href="{{ route('carreras.index') }}" class="btn btn-secondary">Cancelar</a>
         </form>

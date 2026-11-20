@@ -28,55 +28,37 @@ class ProjectFilesTest extends TestCase
             ->assertSee($proyecto->titulo);
     }
 
-    public function test_academic_period_is_required_and_can_filter_projects(): void
+    public function test_academic_period_is_managed_by_career_and_can_filter_projects(): void
     {
         [$administrador, $proyecto] = $this->projectFixture();
-        $proyecto->update(['titulo' => 'Proyecto semestre I', 'periodo_academico' => 'semestre_i']);
-
-        $semestreII = $proyecto->replicate();
-        $semestreII->titulo = 'Proyecto semestre II';
-        $semestreII->periodo_academico = 'semestre_ii';
-        $semestreII->save();
-
-        $legado = $proyecto->replicate();
-        $legado->titulo = 'Proyecto sin periodo histórico';
-        $legado->periodo_academico = null;
-        $legado->save();
+        $proyecto->carrera->update(['periodicidad' => 'semestral']);
+        $proyecto->update(['titulo' => 'Proyecto semestre']);
 
         $this->actingAs($administrador)->get(route('proyectos.create'))
-            ->assertOk()->assertSee('Anual')->assertSee('Semestre I')->assertSee('Semestre II');
+            ->assertOk()->assertDontSee('name="periodo_academico"');
 
-        $this->get(route('proyectos.index', ['periodo_academico' => 'semestre_i']))
-            ->assertOk()->assertSee('Proyecto semestre I')
-            ->assertDontSee('Proyecto semestre II')->assertDontSee('Proyecto sin periodo histórico');
+        $this->get(route('proyectos.index', ['periodicidad' => 'semestral']))
+            ->assertOk()->assertSee('Proyecto semestre')->assertSee('Semestral');
 
-        $this->get(route('proyectos.index', ['periodo_academico' => 'sin_especificar']))
-            ->assertOk()->assertSee('Proyecto sin periodo histórico')
-            ->assertDontSee('Proyecto semestre I');
+        $this->get(route('proyectos.index', ['periodicidad' => 'anual']))
+            ->assertOk()->assertDontSee('Proyecto semestre');
     }
 
-    public function test_new_project_requires_a_valid_academic_period(): void
+    public function test_new_project_uses_the_periodicity_of_its_career(): void
     {
         [$administrador, $proyecto] = $this->projectFixture();
+        $proyecto->carrera->update(['periodicidad' => 'semestral']);
 
         $this->actingAs($administrador)->from(route('proyectos.create'))->post(route('proyectos.store'), [
-            'titulo' => 'Proyecto sin periodo',
+            'titulo' => 'Proyecto con periodicidad heredada',
             'modalidad' => 'proyecto_grado',
             'carrera_id' => $proyecto->carrera_id,
             'estudiante_id' => $proyecto->estudiante_id,
             'anio' => 2026,
             'documento' => UploadedFile::fake()->create('proyecto.pdf', 20, 'application/pdf'),
-        ])->assertRedirect(route('proyectos.create'))->assertSessionHasErrors('periodo_academico');
+        ])->assertRedirect(route('proyectos.index'))->assertSessionHasNoErrors();
 
-        $this->actingAs($administrador)->from(route('proyectos.create'))->post(route('proyectos.store'), [
-            'titulo' => 'Proyecto con periodo inválido',
-            'modalidad' => 'proyecto_grado',
-            'carrera_id' => $proyecto->carrera_id,
-            'estudiante_id' => $proyecto->estudiante_id,
-            'anio' => 2026,
-            'periodo_academico' => 'trimestre',
-            'documento' => UploadedFile::fake()->create('proyecto.pdf', 20, 'application/pdf'),
-        ])->assertRedirect(route('proyectos.create'))->assertSessionHasErrors('periodo_academico');
+        $this->assertSame('Semestral', ProyectoTitulacion::latest('id')->firstOrFail()->periodo_academico_nombre);
     }
 
     public function test_authenticated_user_can_view_a_project_pdf(): void
@@ -167,7 +149,6 @@ class ProjectFilesTest extends TestCase
             'estudiante_id' => $proyecto->estudiante_id,
             'tutor_id' => null,
             'anio' => $proyecto->anio,
-            'periodo_academico' => $proyecto->periodo_academico,
             'documento' => UploadedFile::fake()->create('repuesto.pdf', 20, 'application/pdf'),
         ]);
 
@@ -516,7 +497,6 @@ class ProjectFilesTest extends TestCase
             'carrera_id' => $carrera->id,
             'estudiante_id' => $estudiante->id,
             'anio' => 2026,
-            'periodo_academico' => 'anual',
             'estado' => 'pendiente_analisis',
             'activo' => true,
         ]);

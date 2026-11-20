@@ -165,7 +165,7 @@ document.querySelectorAll('[data-comparison-form]').forEach((form) => {
             const title = document.createElement('strong');
             title.textContent = project.titulo;
             const meta = document.createElement('span');
-            meta.textContent = `${project.estudiante} · ${project.carrera} · ${project.anio} · ${project.periodo_academico_nombre || 'Sin especificar'}`;
+            meta.textContent = `${project.estudiante} · ${project.carrera} · ${project.anio} · ${project.periodo_academico_nombre || 'No definida'}`;
             const mode = document.createElement('small');
             mode.textContent = project.modalidad_nombre;
             button.append(title, meta, mode);

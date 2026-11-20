@@ -23,6 +23,7 @@ class CarreraController extends Controller
         $validated = $request->validate([
             'nombre' => 'required|string|max:255|unique:carreras,nombre',
             'codigo' => 'nullable|string|max:20|unique:carreras,codigo',
+            'periodicidad' => ['required', 'in:'.implode(',', array_keys(Carrera::PERIODICIDADES))],
         ]);
 
         Carrera::create($validated);
@@ -40,6 +41,7 @@ class CarreraController extends Controller
         $validated = $request->validate([
             'nombre' => 'required|string|max:255|unique:carreras,nombre,' . $carrera->id,
             'codigo' => 'nullable|string|max:20|unique:carreras,codigo,' . $carrera->id,
+            'periodicidad' => ['required', 'in:'.implode(',', array_keys(Carrera::PERIODICIDADES))],
         ]);
 
         $carrera->update($validated);

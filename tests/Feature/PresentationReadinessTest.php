@@ -37,7 +37,7 @@ class PresentationReadinessTest extends TestCase
         $proyecto = ProyectoTitulacion::create([
             'titulo' => 'Proyecto de presentación', 'modalidad' => 'proyecto_grado',
             'carrera_id' => $carrera->id, 'estudiante_id' => $estudiante->id,
-            'tutor_id' => $docente->id, 'anio' => 2026, 'periodo_academico' => 'anual',
+            'tutor_id' => $docente->id, 'anio' => 2026,
         ]);
         Documento::create([
             'proyecto_id' => $proyecto->id, 'nombre_archivo' => 'prueba.pdf',
@@ -104,11 +104,11 @@ class PresentationReadinessTest extends TestCase
         $this->actingAs($e['admin'])->post(route('proyectos.store'), [
             'titulo' => $e['proyecto']->titulo, 'modalidad' => 'proyecto_grado',
             'carrera_id' => $e['carrera']->id, 'estudiante_id' => $e['estudiante']->id,
-            'tutor_id' => $e['docente']->id, 'anio' => 2026, 'periodo_academico' => 'anual',
+            'tutor_id' => $e['docente']->id, 'anio' => 2026,
             'documento' => UploadedFile::fake()->createWithContent('real.pdf', $pdf),
         ])->assertRedirect(route('proyectos.index'))->assertSessionHasNoErrors();
         $nuevo = ProyectoTitulacion::latest('id')->firstOrFail();
-        $this->assertSame('anual', $nuevo->periodo_academico);
+        $this->assertSame('Anual', $nuevo->periodo_academico_nombre);
         $this->assertStringContainsString('automatiza', $nuevo->documento->contenido_extraido);
         $this->get(route('proyectos.documento', $nuevo))->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->post(route('proyectos.analizar', $nuevo))->assertRedirect(route('proyectos.resultados', $nuevo));
@@ -123,9 +123,10 @@ class PresentationReadinessTest extends TestCase
     public function test_career_and_account_management_preserves_historical_records(): void
     {
         $e = $this->escenario();
-        $this->actingAs($e['admin'])->post(route('carreras.store'), ['nombre' => 'Carrera nueva', 'codigo' => 'NUE'])->assertSessionHasNoErrors()->assertRedirect(route('carreras.index'));
+        $this->actingAs($e['admin'])->post(route('carreras.store'), ['nombre' => 'Carrera nueva', 'codigo' => 'NUE', 'periodicidad' => 'anual'])->assertSessionHasNoErrors()->assertRedirect(route('carreras.index'));
         $carrera = Carrera::where('codigo', 'NUE')->firstOrFail();
-        $this->put(route('carreras.update', $carrera), ['nombre' => 'Carrera actualizada', 'codigo' => 'NUE'])->assertSessionHasNoErrors();
+        $this->put(route('carreras.update', $carrera), ['nombre' => 'Carrera actualizada', 'codigo' => 'NUE', 'periodicidad' => 'semestral'])->assertSessionHasNoErrors();
+        $this->assertSame('semestral', $carrera->fresh()->periodicidad);
         $this->patch(route('carreras.toggle-activo', $carrera))->assertRedirect();
         $this->assertFalse($carrera->fresh()->activo);
         $this->post(route('usuarios.store'), ['name' => 'Cuenta nueva', 'email' => 'cuenta-qa@example.com', 'rol' => 'gestor', 'password' => 'Prueba-QA2026!', 'password_confirmation' => 'Prueba-QA2026!'])->assertSessionHasNoErrors()->assertRedirect();

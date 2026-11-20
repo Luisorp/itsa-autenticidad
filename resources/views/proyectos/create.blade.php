@@ -36,7 +36,7 @@
 
             <div class="row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Carrera</label>
+                    <label class="form-label">Carrera del estudiante</label>
                     <select name="carrera_id" data-project-career class="form-select @error('carrera_id') is-invalid @enderror">
                         <option value="">Seleccione…</option>
                         @foreach($carreras as $carrera)
@@ -44,6 +44,7 @@
                         @endforeach
                     </select>
                     @error('carrera_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">Se usa para buscar estudiantes y tutores compatibles; el proyecto obtiene la carrera del estudiante.</div>
                 </div>
 
                 <div class="col-md-4 mb-3">
@@ -73,18 +74,6 @@
                 <label class="form-label">Año</label>
                 <input type="number" name="anio" class="form-control @error('anio') is-invalid @enderror" value="{{ old('anio', date('Y')) }}">
                 @error('anio')<div class="invalid-feedback">{{ $message }}</div>@enderror
-            </div>
-
-            <div class="mb-3">
-                <label for="periodo_academico" class="form-label">Periodo académico</label>
-                <select id="periodo_academico" name="periodo_academico" required class="form-select @error('periodo_academico') is-invalid @enderror">
-                    <option value="">Seleccione el periodo</option>
-                    @foreach($periodosAcademicos as $valor => $nombre)
-                        <option value="{{ $valor }}" @selected(old('periodo_academico') === $valor)>{{ $nombre }}</option>
-                    @endforeach
-                </select>
-                @error('periodo_academico')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                <div class="form-text">Indique si el proyecto corresponde al año completo o a uno de sus semestres.</div>
             </div>
 
             <div class="mb-3">

@@ -17,6 +17,7 @@
                 <tr role="row">
                     <th scope="col" role="columnheader">Nombre</th>
                     <th scope="col" role="columnheader">Código</th>
+                    <th scope="col" role="columnheader">Periodo académico</th>
                     <th scope="col" role="columnheader">Estado</th>
                     <th scope="col" role="columnheader">Acciones</th>
                 </tr>
@@ -26,6 +27,7 @@
                     <tr role="row" class="{{ $carrera->activo ? '' : 'inactive-record' }}">
                         <td role="cell" data-label="Nombre">{{ $carrera->nombre }}</td>
                         <td role="cell" data-label="Código">{{ $carrera->codigo }}</td>
+                        <td role="cell" data-label="Periodo académico">{{ $carrera->periodicidad_nombre }}</td>
                         <td role="cell" data-label="Estado"><span class="badge {{ $carrera->activo ? 'bg-success' : 'bg-secondary' }}">{{ $carrera->activo ? 'Activa' : 'Inactiva' }}</span></td>
                         <td role="cell" data-label="Acciones">
                             @if(Auth::user()->esAdministrador())
@@ -41,7 +43,7 @@
                         </td>
                     </tr>
                 @empty
-                    <tr role="row"><td role="cell" colspan="4" class="text-center">No hay carreras registradas.</td></tr>
+                    <tr role="row"><td role="cell" colspan="5" class="text-center">No hay carreras registradas.</td></tr>
                 @endforelse
             </tbody>
         </table>

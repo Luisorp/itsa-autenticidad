@@ -33,10 +33,10 @@ class AnalisisController extends Controller
 
         $termino = trim($validated['q'] ?? '');
         $query = ProyectoTitulacion::query()
-            ->select(['id', 'titulo', 'modalidad', 'carrera_id', 'estudiante_id', 'anio', 'periodo_academico'])
+            ->select(['id', 'titulo', 'modalidad', 'estudiante_id', 'anio'])
             ->where('activo', true)
             ->whereHas('documento', fn ($q) => $q->whereNotNull('contenido_extraido')->where('contenido_extraido', '!=', ''))
-            ->with(['estudiante:id,nombre,user_id', 'estudiante.cuenta:id,name,email', 'carrera:id,nombre,codigo']);
+            ->with(['estudiante:id,nombre,user_id,carrera_id', 'estudiante.cuenta:id,name,email', 'estudiante.carrera:id,nombre,codigo,periodicidad']);
 
         if ($termino !== '') {
             $query->where(function ($q) use ($termino) {
@@ -44,7 +44,7 @@ class AnalisisController extends Controller
                     ->orWhereHas('estudiante', fn ($estudiante) => $estudiante
                         ->where('nombre', 'like', "%{$termino}%")
                         ->orWhereHas('cuenta', fn ($cuenta) => $cuenta->where('name', 'like', "%{$termino}%")))
-                    ->orWhereHas('carrera', function ($carrera) use ($termino) {
+                    ->orWhereHas('estudiante.carrera', function ($carrera) use ($termino) {
                         $carrera->where('nombre', 'like', "%{$termino}%")
                             ->orWhere('codigo', 'like', "%{$termino}%");
                     });
@@ -123,8 +123,8 @@ class AnalisisController extends Controller
             $contenidoB
         );
 
-        $proyectoA->loadMissing(['estudiante.cuenta', 'carrera']);
-        $proyectoB->loadMissing(['estudiante.cuenta', 'carrera']);
+        $proyectoA->loadMissing(['estudiante.cuenta', 'estudiante.carrera']);
+        $proyectoB->loadMissing(['estudiante.cuenta', 'estudiante.carrera']);
 
         return view('analisis.index', compact('proyectoA', 'proyectoB', 'porcentaje', 'coincidencias', 'explicacion', 'alcanceA', 'alcanceB'));
     }
@@ -137,7 +137,7 @@ class AnalisisController extends Controller
 
         $proyecto = ProyectoTitulacion::where('activo', true)
             ->whereHas('documento', fn ($query) => $query->whereNotNull('contenido_extraido')->where('contenido_extraido', '!=', ''))
-            ->with(['estudiante.cuenta', 'carrera'])
+            ->with(['estudiante.cuenta', 'estudiante.carrera'])
             ->find((int) $id);
 
         return $proyecto && trim((string) $proyecto->documento?->contenido_extraido) !== ''

@@ -28,7 +28,7 @@ class ProyectoTitulacionController extends Controller
         $carreras = Carrera::where('activo', true)->orderBy('nombre')->get();
         $anios = ProyectoTitulacion::select('anio')->distinct()->orderByDesc('anio')->pluck('anio');
         $modalidades = ProyectoTitulacion::MODALIDADES;
-        $periodosAcademicos = ProyectoTitulacion::PERIODOS_ACADEMICOS;
+        $periodosAcademicos = Carrera::PERIODICIDADES;
 
         $vista = $request->string('vista')->toString() === 'archivados' ? 'archivados' : 'activos';
         $estado = in_array($request->string('estado')->toString(), ['pendiente_analisis', 'analizado'], true)
@@ -45,7 +45,7 @@ class ProyectoTitulacionController extends Controller
             'archivados' => ProyectoTitulacion::where('activo', false)->count(),
         ];
 
-        $query = ProyectoTitulacion::with(['carrera', 'estudiante.cuenta', 'documento'])
+        $query = ProyectoTitulacion::with(['estudiante.carrera', 'estudiante.cuenta', 'documento'])
             ->where('activo', $vista === 'activos');
 
         if (auth()->user()->esUsuario()) {
@@ -53,7 +53,7 @@ class ProyectoTitulacionController extends Controller
         }
 
         if ($request->filled('carrera_id')) {
-            $query->where('carrera_id', $request->carrera_id);
+            $query->whereHas('estudiante', fn ($estudiante) => $estudiante->where('carrera_id', $request->integer('carrera_id')));
         }
 
         if ($request->filled('anio')) {
@@ -64,13 +64,11 @@ class ProyectoTitulacionController extends Controller
             $query->where('modalidad', $request->modalidad);
         }
 
-        $periodoAcademico = $request->string('periodo_academico')->toString();
-        if (array_key_exists($periodoAcademico, ProyectoTitulacion::PERIODOS_ACADEMICOS)) {
-            $query->where('periodo_academico', $periodoAcademico);
-        } elseif ($periodoAcademico === 'sin_especificar') {
-            $query->whereNull('periodo_academico');
+        $periodicidad = $request->string('periodicidad')->toString();
+        if (array_key_exists($periodicidad, Carrera::PERIODICIDADES)) {
+            $query->whereHas('estudiante.carrera', fn ($carrera) => $carrera->where('periodicidad', $periodicidad));
         } else {
-            $periodoAcademico = '';
+            $periodicidad = '';
         }
 
         if ($estado) {
@@ -98,7 +96,7 @@ class ProyectoTitulacionController extends Controller
         $proyectos = $query->paginate(10)->withQueryString();
 
         return view('proyectos.index', compact(
-            'proyectos', 'carreras', 'anios', 'modalidades', 'periodosAcademicos', 'periodoAcademico', 'vista', 'estado', 'orden', 'estadisticas'
+            'proyectos', 'carreras', 'anios', 'modalidades', 'periodosAcademicos', 'periodicidad', 'vista', 'estado', 'orden', 'estadisticas'
         ));
     }
 
@@ -112,9 +110,7 @@ class ProyectoTitulacionController extends Controller
             ? Docente::find($request->old('tutor_id'))
             : null;
         $modalidades = ProyectoTitulacion::MODALIDADES;
-        $periodosAcademicos = ProyectoTitulacion::PERIODOS_ACADEMICOS;
-
-        return view('proyectos.create', compact('carreras', 'estudianteSeleccionado', 'tutorSeleccionado', 'modalidades', 'periodosAcademicos'));
+        return view('proyectos.create', compact('carreras', 'estudianteSeleccionado', 'tutorSeleccionado', 'modalidades'));
     }
 
     public function store(Request $request, TextoPdfService $textoPdf)
@@ -129,7 +125,6 @@ class ProyectoTitulacionController extends Controller
                 ->where('carrera_id', $request->integer('carrera_id')))],
             'tutor_id' => ['nullable', $this->reglaTutorParaCarrera($request->integer('carrera_id'))],
             'anio' => 'required|integer|min:2000|max:'.(date('Y') + 1),
-            'periodo_academico' => ['required', Rule::in(array_keys(ProyectoTitulacion::PERIODOS_ACADEMICOS))],
             'documento' => 'required|file|mimes:pdf|max:30720',
         ]);
 
@@ -138,11 +133,9 @@ class ProyectoTitulacionController extends Controller
                 'titulo' => $validated['titulo'],
                 'resumen' => $validated['resumen'] ?? null,
                 'modalidad' => $validated['modalidad'],
-                'carrera_id' => $validated['carrera_id'],
                 'estudiante_id' => $validated['estudiante_id'],
                 'tutor_id' => $validated['tutor_id'] ?? null,
                 'anio' => $validated['anio'],
-                'periodo_academico' => $validated['periodo_academico'],
                 'estado' => 'pendiente_analisis',
             ]);
 
@@ -167,17 +160,16 @@ class ProyectoTitulacionController extends Controller
 
     public function edit(Request $request, ProyectoTitulacion $proyecto)
     {
-        $carreras = Carrera::where(function ($query) use ($proyecto) {
-            $query->where('activo', true)->orWhere('id', $proyecto->carrera_id);
+        $carreraId = $proyecto->estudiante?->carrera_id;
+        $carreras = Carrera::where(function ($query) use ($carreraId) {
+            $query->where('activo', true)->orWhere('id', $carreraId);
         })->orderBy('nombre')->get();
         $estudianteSeleccionado = Estudiante::find($request->old('estudiante_id', $proyecto->estudiante_id));
         $tutorSeleccionado = $request->old('tutor_id', $proyecto->tutor_id)
             ? Docente::find($request->old('tutor_id', $proyecto->tutor_id))
             : null;
         $modalidades = ProyectoTitulacion::MODALIDADES;
-        $periodosAcademicos = ProyectoTitulacion::PERIODOS_ACADEMICOS;
-
-        return view('proyectos.edit', compact('proyecto', 'carreras', 'estudianteSeleccionado', 'tutorSeleccionado', 'modalidades', 'periodosAcademicos'));
+        return view('proyectos.edit', compact('proyecto', 'carreras', 'estudianteSeleccionado', 'tutorSeleccionado', 'modalidades'));
     }
 
     public function update(Request $request, ProyectoTitulacion $proyecto, TextoPdfService $textoPdf)
@@ -186,18 +178,18 @@ class ProyectoTitulacionController extends Controller
             'titulo' => 'required|string|max:255',
             'resumen' => 'nullable|string',
             'modalidad' => ['required', Rule::in(array_keys(ProyectoTitulacion::MODALIDADES))],
-            'carrera_id' => 'required|exists:carreras,id',
+            'carrera_id' => ['required', Rule::in([(string) $proyecto->estudiante?->carrera_id])],
             'estudiante_id' => ['required', Rule::exists('estudiantes', 'id')->where(fn ($q) => $q
                 ->where('carrera_id', $request->integer('carrera_id'))
                 ->where(fn ($estado) => $estado->where('activo', true)->orWhere('id', $proyecto->estudiante_id)))],
             'tutor_id' => ['nullable', $this->reglaTutorParaCarrera($request->integer('carrera_id'), $proyecto)],
             'anio' => 'required|integer|min:2000|max:'.(date('Y') + 1),
-            'periodo_academico' => ['required', Rule::in(array_keys(ProyectoTitulacion::PERIODOS_ACADEMICOS))],
             'documento' => 'nullable|file|mimes:pdf|max:30720',
         ]);
 
         $archivo = $request->file('documento');
         unset($validated['documento']);
+        unset($validated['carrera_id']);
 
         if (! $archivo) {
             $proyecto->update($validated);
@@ -276,7 +268,7 @@ class ProyectoTitulacionController extends Controller
             ->whereNotNull('contenido_extraido')
             ->where('contenido_extraido', '!=', '')
             ->whereHas('proyecto', function ($query) use ($proyecto) {
-                $query->where('carrera_id', $proyecto->carrera_id)
+                $query->whereHas('estudiante', fn ($estudiante) => $estudiante->where('carrera_id', $proyecto->estudiante?->carrera_id))
                     ->where('modalidad', $proyecto->modalidad)
                     ->where('activo', true);
             })
@@ -376,7 +368,7 @@ class ProyectoTitulacionController extends Controller
             return redirect()->route('proyectos.index')->with('error', 'Este proyecto no tiene documento.');
         }
 
-        $proyecto->load(['carrera', 'estudiante.cuenta', 'tutor.cuenta']);
+        $proyecto->load(['estudiante.carrera', 'estudiante.cuenta', 'tutor.cuenta']);
 
         $comparaciones = $this->comparacionesDeLaMismaModalidad($documento, $proyecto->modalidad)
             ->with(['documentoA.proyecto.estudiante.cuenta', 'documentoB.proyecto.estudiante.cuenta'])

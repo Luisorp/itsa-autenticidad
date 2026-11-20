@@ -12,11 +12,11 @@
       .boundary { fill: #fff; stroke: #222; stroke-width: 2.5; }
       .boundary-title { font-size: 22px; font-weight: 700; }
       .uc { fill: #fff; stroke: #222; stroke-width: 2.2; }
-      .uc-label { font-size: 19px; text-anchor: middle; dominant-baseline: middle; }
+      .uc-label { font-size: 24px; text-anchor: middle; dominant-baseline: middle; }
       .actor-line { stroke: #222; stroke-width: 2; fill: none; }
       .dependency { stroke: #222; stroke-width: 1.8; fill: none; stroke-dasharray: 9 7; marker-end: url(#arrow); }
-      .stereotype { font-size: 16px; font-style: italic; text-anchor: middle; fill: #333; }
-      .actor-label { font-size: 18px; font-weight: 600; text-anchor: middle; }
+      .stereotype { font-size: 18px; font-style: italic; text-anchor: middle; fill: #333; }
+      .actor-label { font-size: 23px; font-weight: 600; text-anchor: middle; }
       .note { fill: #fff; stroke: #555; stroke-width: 1.6; }
       .note-text { font-size: 16px; }
       .small { font-size: 15px; fill: #333; }

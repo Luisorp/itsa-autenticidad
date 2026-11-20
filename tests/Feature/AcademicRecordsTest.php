@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Carrera;
 use App\Models\Docente;
 use App\Models\Estudiante;
+use App\Models\ProyectoTitulacion;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -107,6 +108,33 @@ class AcademicRecordsTest extends TestCase
         $this->assertSame('ana.nueva@example.com', $estudiante->fresh()->email);
     }
 
+    public function test_project_uses_student_career_and_student_career_cannot_change_after_project_registration(): void
+    {
+        $sistemas = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $contabilidad = Carrera::create(['nombre' => 'Contabilidad', 'codigo' => 'CON', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+        $estudiante = Estudiante::create([
+            'codigo' => 'EST-300', 'nombre' => 'Estudiante de prueba', 'carrera_id' => $sistemas->id,
+        ]);
+        $proyecto = ProyectoTitulacion::create([
+            'titulo' => 'Proyecto de prueba', 'modalidad' => 'proyecto_grado',
+            'estudiante_id' => $estudiante->id, 'anio' => 2026,
+        ]);
+
+        $this->assertFalse(Schema::hasColumn('proyectos_titulacion', 'carrera_id'));
+        $this->assertSame($sistemas->id, $proyecto->carrera_id);
+        $this->assertSame('Sistemas', $proyecto->carrera->nombre);
+
+        $this->actingAs($gestor)->put(route('estudiantes.update', $estudiante), [
+            'codigo' => $estudiante->codigo,
+            'nombre' => $estudiante->nombre,
+            'carrera_id' => $contabilidad->id,
+        ])->assertSessionHasErrors('carrera_id');
+
+        $this->assertSame($sistemas->id, $estudiante->fresh()->carrera_id);
+        $this->assertDatabaseHas('proyectos_titulacion', ['id' => $proyecto->id]);
+    }
+
     public function test_project_searches_only_people_assigned_to_the_selected_career(): void
     {
         $sistemas = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
@@ -137,7 +165,6 @@ class AcademicRecordsTest extends TestCase
             'estudiante_id' => $estudianteSistemas->id,
             'tutor_id' => $docenteContabilidad->id,
             'anio' => 2026,
-            'periodo_academico' => 'anual',
             'documento' => UploadedFile::fake()->create('proyecto.pdf', 20, 'application/pdf'),
         ])->assertRedirect(route('proyectos.create'))->assertSessionHasErrors('tutor_id');
     }

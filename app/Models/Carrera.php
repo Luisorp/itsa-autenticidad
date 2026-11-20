@@ -6,11 +6,21 @@ use Illuminate\Database\Eloquent\Model;
 
 class Carrera extends Model
 {
-    protected $fillable = ['nombre', 'codigo', 'activo'];
+    public const PERIODICIDADES = [
+        'anual' => 'Anual',
+        'semestral' => 'Semestral',
+    ];
+
+    protected $fillable = ['nombre', 'codigo', 'periodicidad', 'activo'];
 
     protected function casts(): array
     {
         return ['activo' => 'boolean'];
+    }
+
+    public function getPeriodicidadNombreAttribute(): string
+    {
+        return self::PERIODICIDADES[$this->periodicidad] ?? 'No definida';
     }
 
     public function usuarios()

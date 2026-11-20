@@ -37,13 +37,15 @@
 
             <div class="row">
                 <div class="col-md-4 mb-3">
-                    <label class="form-label">Carrera</label>
-                    <select name="carrera_id" data-project-career class="form-select @error('carrera_id') is-invalid @enderror">
+                    <label class="form-label">Carrera del estudiante</label>
+                    <select data-project-career class="form-select @error('carrera_id') is-invalid @enderror" disabled>
                         @foreach($carreras as $carrera)
                             <option value="{{ $carrera->id }}" @selected(old('carrera_id', $proyecto->carrera_id) == $carrera->id)>{{ $carrera->nombre }}</option>
                         @endforeach
                     </select>
+                    <input type="hidden" name="carrera_id" value="{{ $proyecto->carrera_id }}">
                     @error('carrera_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                    <div class="form-text">La carrera se obtiene del estudiante y no se cambia desde el proyecto.</div>
                 </div>
 
                 <div class="col-md-4 mb-3">
@@ -73,20 +75,6 @@
                 <label class="form-label">Año</label>
                 <input type="number" name="anio" class="form-control @error('anio') is-invalid @enderror" value="{{ old('anio', $proyecto->anio) }}">
                 @error('anio')<div class="invalid-feedback">{{ $message }}</div>@enderror
-            </div>
-
-            <div class="mb-3">
-                <label for="periodo_academico" class="form-label">Periodo académico</label>
-                <select id="periodo_academico" name="periodo_academico" required class="form-select @error('periodo_academico') is-invalid @enderror">
-                    <option value="">Seleccione el periodo</option>
-                    @foreach($periodosAcademicos as $valor => $nombre)
-                        <option value="{{ $valor }}" @selected(old('periodo_academico', $proyecto->periodo_academico) === $valor)>{{ $nombre }}</option>
-                    @endforeach
-                </select>
-                @error('periodo_academico')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                @if($proyecto->periodo_academico === null)
-                    <div class="form-text">Este proyecto es anterior al registro de periodos. Seleccione el dato correcto si está disponible.</div>
-                @endif
             </div>
 
             <div class="mb-3">

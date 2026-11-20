@@ -31,7 +31,7 @@
         <div class="card catalog-card"><div class="card-body">
             <form method="GET" action="{{ route('proyectos.index') }}" class="catalog-filters" data-catalog-filter-form>
                 <input type="hidden" name="vista" value="{{ $vista }}">
-                <div><label class="form-label" for="periodo_academico">Periodo académico</label><select id="periodo_academico" name="periodo_academico" class="form-select"><option value="">Todos</option>@foreach($periodosAcademicos as $valor => $nombre)<option value="{{ $valor }}" @selected($periodoAcademico === $valor)>{{ $nombre }}</option>@endforeach<option value="sin_especificar" @selected($periodoAcademico === 'sin_especificar')>Sin especificar</option></select></div>
+                <div><label class="form-label" for="periodicidad">Periodicidad de la carrera</label><select id="periodicidad" name="periodicidad" class="form-select"><option value="">Todas</option>@foreach($periodosAcademicos as $valor => $nombre)<option value="{{ $valor }}" @selected($periodicidad === $valor)>{{ $nombre }}</option>@endforeach</select></div>
                 <div class="catalog-search">
                     <label class="form-label" for="buscar">Buscar proyecto o estudiante</label>
                     <div class="input-group"><span class="input-group-text"><i class="bi bi-search"></i></span><input id="buscar" type="search" name="buscar" class="form-control" value="{{ request('buscar') }}" placeholder="Título o nombre del estudiante" data-catalog-search-input></div>
@@ -50,7 +50,7 @@
             </div>
 
             <div class="project-table-wrapper"><table class="table project-table align-middle">
-                <thead><tr><th>Proyecto</th><th>Modalidad</th><th>Carrera</th><th>Gestión / periodo</th><th>Análisis</th><th>Documento</th><th class="text-end">Acciones</th></tr></thead>
+                <thead><tr><th>Proyecto</th><th>Modalidad</th><th>Carrera</th><th>Gestión / periodicidad</th><th>Análisis</th><th>Documento</th><th class="text-end">Acciones</th></tr></thead>
                 <tbody>
                     @forelse($proyectos as $proyecto)
                         <tr class="{{ $proyecto->activo ? '' : 'inactive-record' }}">

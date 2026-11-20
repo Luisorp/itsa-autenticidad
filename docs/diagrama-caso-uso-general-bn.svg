@@ -6,8 +6,8 @@
       text{font-family:Arial,Helvetica,sans-serif;fill:#111}
       .page-title{font-size:32px;font-weight:700;letter-spacing:.5px}
       .system-title{font-size:23px;font-weight:700}
-      .actor-label{font-size:20px;font-weight:700}
-      .case-label{font-size:18px}
+      .actor-label{font-size:26px;font-weight:700}
+      .case-label{font-size:24px}
       .boundary{fill:#fff;stroke:#111;stroke-width:2.5}
       .ellipse{fill:#fff;stroke:#111;stroke-width:2}
       .actor-line{fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -62,13 +62,13 @@
     <ellipse class="ellipse" cx="820" cy="675" rx="280" ry="38"/>
     <text class="case-label" x="820" y="669" text-anchor="middle">
       <tspan x="820">Registrar y editar proyectos</tspan>
-      <tspan x="820" dy="22">con sus relaciones académicas</tspan>
+      <tspan x="820" dy="30">con sus relaciones académicas</tspan>
     </text>
 
     <ellipse class="ellipse" cx="820" cy="785" rx="280" ry="38"/>
     <text class="case-label" x="820" y="779" text-anchor="middle">
       <tspan x="820">Comparar proyectos con el repositorio</tspan>
-      <tspan x="820" dy="22">institucional y entre sí</tspan>
+      <tspan x="820" dy="30">institucional y entre sí</tspan>
     </text>
 
     <ellipse class="ellipse" cx="820" cy="895" rx="280" ry="38"/>
@@ -80,7 +80,7 @@
     <ellipse class="ellipse" cx="820" cy="1005" rx="280" ry="38"/>
     <text class="case-label" x="820" y="999" text-anchor="middle">
       <tspan x="820">Administrar cuentas y roles</tspan>
-      <tspan x="820" dy="22">y mantener las carreras</tspan>
+      <tspan x="820" dy="30">y mantener las carreras</tspan>
     </text>
 
     <ellipse class="ellipse" cx="820" cy="1115" rx="280" ry="36"/>

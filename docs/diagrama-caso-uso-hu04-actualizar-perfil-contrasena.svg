@@ -3,7 +3,7 @@
   <desc id="desc">Una persona autenticada puede actualizar su nombre y correo o cambiar su contraseña confirmando primero la actual. El sistema valida los datos y guarda los cambios.</desc>
   <defs>
     <style>
-      text{font-family:Arial,Helvetica,sans-serif;fill:#111}.title{font-size:30px;font-weight:700}.system-title{font-size:21px;font-weight:700}.actor-label{font-size:19px;font-weight:700}.case-label{font-size:18px}.relation-label{font-size:15px;font-weight:700}.boundary{fill:#fff;stroke:#111;stroke-width:2.5}.use-case{fill:#fff;stroke:#111;stroke-width:2}.actor-line{fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.association{fill:none;stroke:#333;stroke-width:1.8}.relation{fill:none;stroke:#111;stroke-width:1.7;stroke-dasharray:8 6;marker-end:url(#arrow)}
+      text{font-family:Arial,Helvetica,sans-serif;fill:#111}.title{font-size:30px;font-weight:700}.system-title{font-size:21px;font-weight:700}.actor-label{font-size:26px;font-weight:700}.case-label{font-size:26px}.relation-label{font-size:19px;font-weight:700}.boundary{fill:#fff;stroke:#111;stroke-width:2.5}.use-case{fill:#fff;stroke:#111;stroke-width:2}.actor-line{fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.association{fill:none;stroke:#333;stroke-width:1.8}.relation{fill:none;stroke:#111;stroke-width:1.7;stroke-dasharray:8 6;marker-end:url(#arrow)}
     </style>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker>
   </defs>

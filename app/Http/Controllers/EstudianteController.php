@@ -71,6 +71,13 @@ class EstudianteController extends Controller
     public function update(Request $request, Estudiante $estudiante)
     {
         $datos = $this->validar($request, $estudiante);
+
+        if ($estudiante->proyectos()->exists() && (int) $datos['carrera_id'] !== (int) $estudiante->carrera_id) {
+            return back()->withErrors([
+                'carrera_id' => 'No se puede cambiar la carrera de un estudiante que ya tiene proyectos registrados.',
+            ])->withInput();
+        }
+
         if (! empty($datos['user_id'])) {
             $datos['nombre'] = null;
             $datos['email'] = null;
@@ -148,6 +155,15 @@ class EstudianteController extends Controller
             }
             if ($gestion && (! ctype_digit((string) $gestion) || (int) $gestion < 2000 || (int) $gestion > (int) date('Y') + 1)) {
                 $errores[] = "Línea {$numeroLinea}: la gestión no es válida.";
+
+                continue;
+            }
+
+            $estudianteExistente = Estudiante::where('codigo', $codigo)->first();
+            if ($estudianteExistente
+                && $estudianteExistente->proyectos()->exists()
+                && (int) $estudianteExistente->carrera_id !== (int) $carreras[$codigoCarrera]) {
+                $errores[] = "LÃ­nea {$numeroLinea}: no se puede cambiar la carrera de {$codigo} porque tiene proyectos registrados.";
 
                 continue;
             }

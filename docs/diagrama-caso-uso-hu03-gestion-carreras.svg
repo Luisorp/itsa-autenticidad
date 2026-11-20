@@ -6,9 +6,9 @@
       text{font-family:Arial,Helvetica,sans-serif;fill:#111}
       .page-title{font-size:30px;font-weight:700}
       .system-title{font-size:21px;font-weight:700}
-      .actor-label{font-size:20px;font-weight:700}
-      .case-label{font-size:18px}
-      .relation-label{font-size:15px;font-weight:700}
+      .actor-label{font-size:29px;font-weight:700}
+      .case-label{font-size:27px}
+      .relation-label{font-size:21px;font-weight:700}
       .boundary{fill:#fff;stroke:#111;stroke-width:2.5}
       .use-case{fill:#fff;stroke:#111;stroke-width:2}
       .actor-line{fill:none;stroke:#111;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -71,7 +71,7 @@
     <ellipse class="use-case" cx="485" cy="510" rx="155" ry="65"/>
     <text class="case-label" x="485" y="503" text-anchor="middle">
       <tspan x="485" dy="0">Gestionar</tspan>
-      <tspan x="485" dy="24">carreras</tspan>
+      <tspan x="485" dy="32">carreras</tspan>
     </text>
 
     <ellipse class="use-case" cx="890" cy="220" rx="185" ry="48"/>
@@ -86,13 +86,13 @@
     <ellipse class="use-case" cx="890" cy="780" rx="185" ry="48"/>
     <text class="case-label" x="890" y="774" text-anchor="middle">
       <tspan x="890" dy="0">Activar o desactivar</tspan>
-      <tspan x="890" dy="22">una carrera</tspan>
+      <tspan x="890" dy="30">una carrera</tspan>
     </text>
 
     <ellipse class="use-case" cx="1380" cy="370" rx="150" ry="48"/>
     <text class="case-label" x="1380" y="364" text-anchor="middle">
       <tspan x="1380" dy="0">Validar nombre y código</tspan>
-      <tspan x="1380" dy="22">(sin duplicados)</tspan>
+      <tspan x="1380" dy="30">(sin duplicados)</tspan>
     </text>
 
     <ellipse class="use-case" cx="1380" cy="550" rx="150" ry="48"/>
@@ -101,7 +101,7 @@
     <ellipse class="use-case" cx="1380" cy="780" rx="150" ry="48"/>
     <text class="case-label" x="1380" y="774" text-anchor="middle">
       <tspan x="1380" dy="0">Cambiar estado y</tspan>
-      <tspan x="1380" dy="22">conservar historial</tspan>
+      <tspan x="1380" dy="30">conservar historial</tspan>
     </text>
   </g>
 </svg>

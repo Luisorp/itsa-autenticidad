@@ -13,23 +13,15 @@ class ProyectoTitulacion extends Model
         'trabajo_dirigido_externo' => 'Trabajo dirigido externo',
     ];
 
-    public const PERIODOS_ACADEMICOS = [
-        'anual' => 'Anual',
-        'semestre_i' => 'Semestre I',
-        'semestre_ii' => 'Semestre II',
-    ];
-
     protected $table = 'proyectos_titulacion';
 
     protected $fillable = [
         'titulo',
         'resumen',
         'modalidad',
-        'carrera_id',
         'estudiante_id',
         'tutor_id',
         'anio',
-        'periodo_academico',
         'estado',
         'activo',
     ];
@@ -46,12 +38,20 @@ class ProyectoTitulacion extends Model
 
     public function getPeriodoAcademicoNombreAttribute(): string
     {
-        return self::PERIODOS_ACADEMICOS[$this->periodo_academico] ?? 'Sin especificar';
+        return $this->carrera?->periodicidad_nombre ?? 'No definida';
     }
 
-    public function carrera()
+    /**
+     * The project's career is derived from its student; it is not stored twice.
+     */
+    public function getCarreraAttribute(): ?Carrera
     {
-        return $this->belongsTo(Carrera::class);
+        return $this->estudiante?->carrera;
+    }
+
+    public function getCarreraIdAttribute(): ?int
+    {
+        return $this->estudiante?->carrera_id;
     }
 
     public function estudiante()
