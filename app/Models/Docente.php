@@ -21,12 +21,12 @@ class Docente extends Model
 
     public function getNombreAttribute(?string $value): string
     {
-        return $this->cuenta?->name ?? $value ?? '';
+        return filled($value) ? $value : ($this->cuenta?->name ?? '');
     }
 
     public function getEmailAttribute(?string $value): ?string
     {
-        return $this->cuenta?->email ?? $value;
+        return filled($value) ? $value : $this->cuenta?->email;
     }
 
     public function cuenta()

@@ -9,7 +9,7 @@
 <body class="guest-body">
     @if(request()->routeIs('login'))
         <main class="institutional-login">
-            <section class="institutional-login-art" aria-label="Plataforma académica Sello ITSa">
+            <section class="institutional-login-art" aria-label="Plataforma académica ITSa">
                 <img src="{{ asset('images/documentos-login.png') }}" alt="Documentos y proyectos de titulación en carpetas verdes" class="institutional-login-image">
                 <span class="institutional-login-tag">Plataforma académica</span>
                 <p class="institutional-login-caption">Consulta y gestión de proyectos de titulación.</p>
@@ -24,12 +24,12 @@
         </main>
     @else
     <main class="guest-shell">
-        <section class="guest-identity" aria-label="Sello ITSa" style="--guest-building-url: url('{{ asset('images/edificio-itsa.png') }}')">
+        <section class="guest-identity" aria-label="ITSa" style="--guest-building-url: url('{{ asset('images/edificio-itsa.png') }}')">
             <div class="guest-identity-brand">
                 <span class="guest-brand-icon"><i class="bi bi-shield-check"></i></span>
                 <div>
                     <span class="guest-eyebrow">Instituto Tecnológico Sacaba</span>
-                    <h1>{{ config('app.name', 'Sello ITSa') }}</h1>
+                    <h1>{{ config('app.name', 'ITSa') }}</h1>
                     <p>Autenticidad académica</p>
                 </div>
             </div>
@@ -39,7 +39,7 @@
         </section>
         <section class="guest-form-side">
             <div class="guest-card card">
-                <div class="guest-form-brand"><span class="guest-brand-icon"><i class="bi bi-shield-check"></i></span><div><strong>Sello ITSa</strong><small>Autenticidad académica</small></div></div>
+                <div class="guest-form-brand"><span class="guest-brand-icon"><i class="bi bi-shield-check"></i></span><div><strong>ITSa</strong><small>Autenticidad académica</small></div></div>
                 <div class="card-body">
                     {{ $slot }}
                 </div>

@@ -9,7 +9,7 @@
             <div>
                 <span class="section-kicker">Repositorio institucional</span>
                 <h3>Gestión de proyectos</h3>
-                <p>Consulta, analiza y conserva el historial académico desde un único lugar.</p>
+
             </div>
             @if(in_array(auth()->user()->rol, ['administrador', 'gestor']))
                 <a href="{{ route('proyectos.create') }}" class="btn btn-primary"><i class="bi bi-plus-lg me-1"></i> Nuevo proyecto</a>
@@ -46,7 +46,9 @@
 
             <div class="catalog-result-summary">
                 <span><strong>{{ $proyectos->total() }}</strong> {{ $proyectos->total() === 1 ? 'proyecto encontrado' : 'proyectos encontrados' }}</span>
-                <small>{{ $vista === 'archivados' ? 'Los elementos archivados conservan todo su historial.' : 'Sólo los proyectos activos participan en los análisis.' }}</small>
+                @if($vista === 'archivados')
+                    <small>Los elementos archivados conservan todo su historial.</small>
+                @endif
             </div>
 
             <div class="project-table-wrapper"><table class="table project-table align-middle">
@@ -69,10 +71,12 @@
                                             <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="Restaura el proyecto para analizarlo"><i class="bi bi-folder-check"></i><span>Analizar</span></button>
                                         @endif
                                     @endif
-                                    @if($proyecto->documento)
-                                        <a class="btn btn-sm btn-outline-success" href="{{ route('proyectos.reporte', $proyecto) }}" title="Descargar reporte PDF de {{ $proyecto->titulo }}"><i class="bi bi-file-earmark-arrow-down"></i><span>Reporte</span></a>
-                                    @else
-                                        <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="El proyecto no tiene documento"><i class="bi bi-file-earmark-arrow-down"></i><span>Reporte</span></button>
+                                    @if(in_array(auth()->user()->rol, ['administrador', 'gestor']))
+                                        @if($proyecto->documento)
+                                            <a class="btn btn-sm btn-outline-success" href="{{ route('proyectos.reporte', $proyecto) }}" title="Descargar reporte PDF de {{ $proyecto->titulo }}"><i class="bi bi-file-earmark-arrow-down"></i><span>Reporte</span></a>
+                                        @else
+                                            <button class="btn btn-sm btn-outline-secondary" type="button" disabled title="El proyecto no tiene documento"><i class="bi bi-file-earmark-arrow-down"></i><span>Reporte</span></button>
+                                        @endif
                                     @endif
                                     <div class="dropdown">
                                         <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Más acciones para {{ $proyecto->titulo }}">Más</button>
@@ -112,7 +116,10 @@
                                         <li><a class="dropdown-item" href="{{ route('analisis.index', ['proyecto_a' => $proyecto->id]) }}"><i class="bi bi-intersect"></i> Comparar con otro proyecto</a></li>
                                     @endif
                                     <li><a class="dropdown-item" href="{{ route('proyectos.resultados', $proyecto) }}"><i class="bi bi-bar-chart"></i> Ver resultados</a></li>
-                                    @if($proyecto->documento)<li><a class="dropdown-item" href="{{ route('proyectos.reporte', $proyecto) }}"><i class="bi bi-file-earmark-arrow-down"></i> Descargar reporte</a></li><li><a class="dropdown-item" target="_blank" rel="noopener" href="{{ route('proyectos.documento', $proyecto) }}"><i class="bi bi-file-earmark-pdf"></i> Ver PDF</a></li>@endif
+                                    @if($proyecto->documento)
+                                        @if(in_array(auth()->user()->rol, ['administrador', 'gestor']))<li><a class="dropdown-item" href="{{ route('proyectos.reporte', $proyecto) }}"><i class="bi bi-file-earmark-arrow-down"></i> Descargar reporte</a></li>@endif
+                                        <li><a class="dropdown-item" target="_blank" rel="noopener" href="{{ route('proyectos.documento', $proyecto) }}"><i class="bi bi-file-earmark-pdf"></i> Ver PDF</a></li>
+                                    @endif
                                     @if(in_array(auth()->user()->rol, ['administrador', 'gestor']))<li><a class="dropdown-item" href="{{ route('proyectos.edit', $proyecto) }}"><i class="bi bi-pencil"></i> Editar datos</a></li>@endif
                                 </ul>
                             </div>

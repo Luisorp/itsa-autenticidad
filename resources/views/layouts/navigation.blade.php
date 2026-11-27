@@ -4,7 +4,7 @@
             <path d="M12 2L4 5V11C4 16.55 7.16 21.74 12 23C16.84 21.74 20 16.55 20 11V5L12 2Z" fill="#A7E36D"/>
             <path d="M9.5 12L11 13.5L14.5 10" stroke="#06452F" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
-        <span class="sidebar-brand-text">Sello ITSa<small>Autenticidad académica</small></span>
+        <span class="sidebar-brand-text">ITSa<small>Autenticidad académica</small></span>
         <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-label="Contraer panel lateral" aria-expanded="true" aria-controls="app-sidebar" title="Contraer panel">
             <i class="bi bi-chevron-left"></i>
         </button>

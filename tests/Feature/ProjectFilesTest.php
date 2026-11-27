@@ -222,7 +222,8 @@ class ProjectFilesTest extends TestCase
         $this->actingAs($proyecto->estudiante->cuenta)->get(route('proyectos.index'))
             ->assertOk()
             ->assertDontSee($compareUrl, false)
-            ->assertSee($reportUrl, false);
+            ->assertDontSee($reportUrl, false)
+            ->assertSee(route('reportes.index'), false);
     }
 
     public function test_project_search_only_returns_active_compatible_projects_with_text(): void
@@ -271,7 +272,7 @@ class ProjectFilesTest extends TestCase
             ->assertSee($proyecto->titulo);
     }
 
-    public function test_user_only_sees_and_opens_reports_from_their_own_projects(): void
+    public function test_regular_users_can_view_and_open_only_their_reports_but_cannot_generate_them(): void
     {
         Storage::fake('public');
         [$administrador, $proyectoPropio] = $this->projectFixture();
@@ -304,6 +305,7 @@ class ProjectFilesTest extends TestCase
             ->assertDontSee($otroProyecto->titulo);
         $this->actingAs($usuario)->get(route('reportes.archivo', $reportePropio))->assertOk();
         $this->actingAs($usuario)->get(route('reportes.archivo', $reporteAjeno))->assertForbidden();
+        $this->actingAs($usuario)->get(route('proyectos.reporte', $proyectoPropio))->assertForbidden();
     }
 
     public function test_recognized_sections_are_used_for_manual_and_repository_comparisons(): void

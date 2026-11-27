@@ -68,8 +68,12 @@ class AcademicRecordsTest extends TestCase
 
         $this->assertDatabaseHas('estudiantes', ['codigo' => 'EST-101', 'nombre' => 'María López']);
         $this->assertDatabaseHas('estudiantes', ['codigo' => 'EST-102', 'gestion_ingreso' => 2025]);
-        $this->assertDatabaseHas('estudiantes', ['id' => $perfilVinculado->id, 'nombre' => null, 'email' => null]);
-        $this->assertSame('Nombre de cuenta', $perfilVinculado->fresh()->nombre);
+        $this->assertDatabaseHas('estudiantes', [
+            'id' => $perfilVinculado->id,
+            'nombre' => 'Nombre importado',
+            'email' => 'importado@example.com',
+        ]);
+        $this->assertSame('Nombre importado', $perfilVinculado->fresh()->nombre);
         $this->assertDatabaseCount('users', 2);
     }
 
@@ -82,7 +86,7 @@ class AcademicRecordsTest extends TestCase
         $this->actingAs($usuario)->get(route('analisis.index'))->assertForbidden();
     }
 
-    public function test_linked_academic_profiles_use_account_identity_as_the_source_of_truth(): void
+    public function test_linked_academic_profiles_keep_their_academic_identity_separate_from_accounts(): void
     {
         $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
         $estudianteCuenta = User::factory()->create([
@@ -91,21 +95,197 @@ class AcademicRecordsTest extends TestCase
         $docenteCuenta = User::factory()->create([
             'name' => 'Luis Rojas', 'email' => 'luis@example.com', 'rol' => 'gestor', 'activo' => true,
         ]);
+        $cuentaLegada = User::factory()->create([
+            'name' => 'Estudiante legado', 'email' => 'legado@example.com', 'rol' => 'usuario', 'activo' => true,
+        ]);
 
-        $estudiante = Estudiante::create(['user_id' => $estudianteCuenta->id, 'carrera_id' => $carrera->id]);
-        $docente = Docente::create(['user_id' => $docenteCuenta->id]);
+        $estudiante = Estudiante::create([
+            'codigo' => 'EST-LINK', 'nombre' => 'Ana Pérez Académica', 'email' => 'ana.academica@example.com',
+            'user_id' => $estudianteCuenta->id, 'carrera_id' => $carrera->id,
+        ]);
+        $docente = Docente::create([
+            'codigo' => 'DOC-LINK', 'nombre' => 'Luis Rojas Docente', 'email' => 'luis.docente@example.com',
+            'user_id' => $docenteCuenta->id,
+        ]);
+        $estudianteLegado = Estudiante::create([
+            'codigo' => 'EST-LEGADO', 'user_id' => $cuentaLegada->id, 'carrera_id' => $carrera->id,
+        ]);
 
         $this->assertFalse(Schema::hasColumn('users', 'carrera_id'));
-        $this->assertDatabaseHas('estudiantes', ['id' => $estudiante->id, 'nombre' => null, 'email' => null]);
-        $this->assertDatabaseHas('docentes', ['id' => $docente->id, 'nombre' => null, 'email' => null]);
-        $this->assertSame('Ana Pérez', $estudiante->fresh()->nombre);
-        $this->assertSame('ana@example.com', $estudiante->fresh()->email);
-        $this->assertSame('Luis Rojas', $docente->fresh()->nombre);
-        $this->assertSame('luis@example.com', $docente->fresh()->email);
+        $this->assertDatabaseHas('estudiantes', ['id' => $estudiante->id, 'nombre' => 'Ana Pérez Académica']);
+        $this->assertDatabaseHas('docentes', ['id' => $docente->id, 'nombre' => 'Luis Rojas Docente']);
+        $this->assertSame('Ana Pérez Académica', $estudiante->fresh()->nombre);
+        $this->assertSame('ana.academica@example.com', $estudiante->fresh()->email);
+        $this->assertSame('Luis Rojas Docente', $docente->fresh()->nombre);
+        $this->assertSame('luis.docente@example.com', $docente->fresh()->email);
+        $this->assertSame('Estudiante legado', $estudianteLegado->fresh()->nombre);
+        $this->assertSame('legado@example.com', $estudianteLegado->fresh()->email);
 
         $estudianteCuenta->update(['name' => 'Ana Pérez Actualizada', 'email' => 'ana.nueva@example.com']);
-        $this->assertSame('Ana Pérez Actualizada', $estudiante->fresh()->nombre);
-        $this->assertSame('ana.nueva@example.com', $estudiante->fresh()->email);
+        $this->assertSame('Ana Pérez Académica', $estudiante->fresh()->nombre);
+        $this->assertSame('ana.academica@example.com', $estudiante->fresh()->email);
+    }
+
+    public function test_linking_student_and_teacher_accounts_keeps_the_academic_names(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+        $estudianteCuenta = User::factory()->create([
+            'name' => 'Nombre de cuenta estudiante', 'email' => 'cuenta.estudiante@example.com',
+            'rol' => 'usuario', 'activo' => true,
+        ]);
+        $docenteCuenta = User::factory()->create([
+            'name' => 'Nombre de cuenta docente', 'email' => 'cuenta.docente@example.com',
+            'rol' => 'gestor', 'activo' => true,
+        ]);
+
+        $this->actingAs($gestor)->post(route('estudiantes.store'), [
+            'codigo' => 'EST-200', 'nombre' => 'Ana Pérez Académica', 'email' => 'ana.academica@example.com',
+            'carrera_id' => $carrera->id, 'user_id' => $estudianteCuenta->id,
+        ])->assertRedirect(route('estudiantes.index'));
+
+        $this->actingAs($gestor)->post(route('docentes.store'), [
+            'codigo' => 'DOC-200', 'nombre' => 'Gabriel Soto', 'email' => 'gabriel.soto@example.com',
+            'user_id' => $docenteCuenta->id, 'carrera_ids' => [$carrera->id],
+        ])->assertRedirect(route('docentes.index'));
+
+        $this->assertDatabaseHas('estudiantes', [
+            'codigo' => 'EST-200', 'nombre' => 'Ana Pérez Académica', 'email' => 'ana.academica@example.com',
+            'user_id' => $estudianteCuenta->id,
+        ]);
+        $this->assertDatabaseHas('docentes', [
+            'codigo' => 'DOC-200', 'nombre' => 'Gabriel Soto', 'email' => 'gabriel.soto@example.com',
+            'user_id' => $docenteCuenta->id,
+        ]);
+    }
+
+    public function test_updating_linked_academic_profiles_does_not_replace_their_names_with_account_names(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+        $estudianteCuenta = User::factory()->create([
+            'name' => 'Cuenta estudiante', 'email' => 'cuenta.estudiante@example.com', 'rol' => 'usuario', 'activo' => true,
+        ]);
+        $docenteCuenta = User::factory()->create([
+            'name' => 'Cuenta docente', 'email' => 'cuenta.docente@example.com', 'rol' => 'gestor', 'activo' => true,
+        ]);
+        $estudiante = Estudiante::create([
+            'codigo' => 'EST-UPD', 'nombre' => 'Ana Nombre Académico', 'email' => 'ana.academica@example.com',
+            'carrera_id' => $carrera->id,
+        ]);
+        $docente = Docente::create([
+            'codigo' => 'DOC-UPD', 'nombre' => 'Gabriel Soto', 'email' => 'gabriel.soto@example.com',
+        ]);
+
+        $this->actingAs($gestor)->put(route('estudiantes.update', $estudiante), [
+            'codigo' => $estudiante->codigo, 'nombre' => 'Ana Nombre Académico',
+            'email' => 'ana.academica@example.com', 'carrera_id' => $carrera->id,
+            'user_id' => $estudianteCuenta->id,
+        ])->assertRedirect(route('estudiantes.index'));
+
+        $this->actingAs($gestor)->put(route('docentes.update', $docente), [
+            'codigo' => $docente->codigo, 'nombre' => 'Gabriel Soto',
+            'email' => 'gabriel.soto@example.com', 'user_id' => $docenteCuenta->id,
+            'carrera_ids' => [$carrera->id],
+        ])->assertRedirect(route('docentes.index'));
+
+        $this->assertDatabaseHas('estudiantes', [
+            'id' => $estudiante->id, 'nombre' => 'Ana Nombre Académico', 'user_id' => $estudianteCuenta->id,
+        ]);
+        $this->assertDatabaseHas('docentes', [
+            'id' => $docente->id, 'nombre' => 'Gabriel Soto', 'user_id' => $docenteCuenta->id,
+        ]);
+    }
+
+    public function test_an_email_already_on_an_academic_record_cannot_be_used_to_create_a_duplicate(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+        $estudianteExistente = Estudiante::create([
+            'codigo' => 'EST-300', 'nombre' => 'Estudiante existente', 'email' => 'repetido@example.com',
+            'carrera_id' => $carrera->id,
+        ]);
+        $estudianteCuenta = User::factory()->create([
+            'name' => 'Estudiante existente', 'email' => 'repetido@example.com', 'rol' => 'usuario', 'activo' => true,
+        ]);
+        $docenteExistente = Docente::create([
+            'codigo' => 'DOC-300', 'nombre' => 'Docente existente', 'email' => 'docente.repetido@example.com',
+        ]);
+        $docenteCuenta = User::factory()->create([
+            'name' => 'Docente existente', 'email' => 'docente.repetido@example.com', 'rol' => 'gestor', 'activo' => true,
+        ]);
+
+        $this->actingAs($gestor)->post(route('estudiantes.store'), [
+            'codigo' => 'EST-301', 'nombre' => 'Estudiante duplicado', 'email' => 'repetido@example.com',
+            'carrera_id' => $carrera->id, 'user_id' => $estudianteCuenta->id,
+        ])->assertSessionHasErrors('email');
+
+        $this->actingAs($gestor)->post(route('docentes.store'), [
+            'codigo' => 'DOC-301', 'nombre' => 'Docente duplicado', 'email' => 'docente.repetido@example.com',
+            'user_id' => $docenteCuenta->id, 'carrera_ids' => [$carrera->id],
+        ])->assertSessionHasErrors('email');
+
+        $this->actingAs($gestor)->post(route('estudiantes.importar'), [
+            'archivo' => UploadedFile::fake()->createWithContent(
+                'estudiantes.csv',
+                "codigo,nombre,email,carrera,gestion\nEST-302,Estudiante duplicado,repetido@example.com,SIS,2026\n"
+            ),
+        ])->assertSessionHasErrors('archivo');
+
+        $this->assertDatabaseCount('estudiantes', 1);
+        $this->assertDatabaseCount('docentes', 1);
+        $this->assertNull($estudianteExistente->fresh()->user_id);
+        $this->assertNull($docenteExistente->fresh()->user_id);
+    }
+
+    public function test_linked_account_email_cannot_duplicate_an_academic_record_when_academic_email_is_blank(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+        Estudiante::create([
+            'codigo' => 'EST-EMAIL-1', 'nombre' => 'Estudiante previo',
+            'email' => 'compartido@example.com', 'carrera_id' => $carrera->id,
+        ]);
+        Docente::create([
+            'codigo' => 'DOC-EMAIL-1', 'nombre' => 'Docente previo',
+            'email' => 'docente-compartido@example.com',
+        ]);
+        $cuentaEstudiante = User::factory()->create([
+            'email' => 'compartido@example.com', 'rol' => 'usuario', 'activo' => true,
+        ]);
+        $cuentaDocente = User::factory()->create([
+            'email' => 'docente-compartido@example.com', 'rol' => 'gestor', 'activo' => true,
+        ]);
+
+        $this->actingAs($gestor)->post(route('estudiantes.store'), [
+            'codigo' => 'EST-EMAIL-2', 'nombre' => 'Estudiante duplicado', 'email' => '',
+            'carrera_id' => $carrera->id, 'user_id' => $cuentaEstudiante->id,
+        ])->assertSessionHasErrors('user_id');
+
+        $this->actingAs($gestor)->post(route('docentes.store'), [
+            'codigo' => 'DOC-EMAIL-2', 'nombre' => 'Docente duplicado', 'email' => '',
+            'user_id' => $cuentaDocente->id, 'carrera_ids' => [$carrera->id],
+        ])->assertSessionHasErrors('user_id');
+
+        $this->assertDatabaseCount('estudiantes', 1);
+        $this->assertDatabaseCount('docentes', 1);
+    }
+
+    public function test_new_academic_records_cannot_be_assigned_to_inactive_careers(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => false]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+
+        $this->actingAs($gestor)->post(route('estudiantes.store'), [
+            'codigo' => 'EST-INACTIVA', 'nombre' => 'Estudiante', 'carrera_id' => $carrera->id,
+        ])->assertSessionHasErrors('carrera_id');
+
+        $this->actingAs($gestor)->post(route('docentes.store'), [
+            'codigo' => 'DOC-INACTIVA', 'nombre' => 'Docente', 'carrera_ids' => [$carrera->id],
+        ])->assertSessionHasErrors('carrera_ids.0');
+
+        $this->assertDatabaseCount('estudiantes', 0);
+        $this->assertDatabaseCount('docentes', 0);
     }
 
     public function test_project_uses_student_career_and_student_career_cannot_change_after_project_registration(): void

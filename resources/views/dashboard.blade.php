@@ -7,11 +7,10 @@
         <section class="dashboard-hero">
             <div class="dashboard-hero-icon"><i class="bi bi-mortarboard-fill"></i></div>
             <div class="dashboard-hero-copy">
-                <span class="section-kicker">Sello ITSa</span>
+                <span class="section-kicker">ITSa</span>
                 <h1>Bienvenido, {{ Str::before(Auth::user()->name, ' ') }}</h1>
                 <p>Sistema de análisis de autenticidad de proyectos de titulación</p>
             </div>
-            <blockquote>“Conocimiento íntegro<br>para un mejor futuro”</blockquote>
             <img src="{{ asset('images/edificio-itsa.png') }}" alt="" class="dashboard-building">
         </section>
 

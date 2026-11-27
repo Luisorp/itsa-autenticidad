@@ -45,7 +45,6 @@
                     </select>
                     <input type="hidden" name="carrera_id" value="{{ $proyecto->carrera_id }}">
                     @error('carrera_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="form-text">La carrera se obtiene del estudiante y no se cambia desde el proyecto.</div>
                 </div>
 
                 <div class="col-md-4 mb-3">

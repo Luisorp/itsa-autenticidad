@@ -35,7 +35,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/proyectos/{proyecto}/analizar', [ProyectoTitulacionController::class, 'analizar'])->middleware(['auth', 'rol:administrador,gestor'])->name('proyectos.analizar');
     Route::get('/proyectos/{proyecto}/resultados', [ProyectoTitulacionController::class, 'resultados'])->middleware('auth')->name('proyectos.resultados');
     Route::get('/proyectos/{proyecto}/documento', [ProyectoTitulacionController::class, 'verDocumento'])->middleware('auth')->name('proyectos.documento');
-    Route::get('/proyectos/{proyecto}/reporte', [ProyectoTitulacionController::class, 'reporte'])->middleware('auth')->name('proyectos.reporte');
+    Route::get('/proyectos/{proyecto}/reporte', [ProyectoTitulacionController::class, 'reporte'])->middleware(['auth', 'rol:administrador,gestor'])->name('proyectos.reporte');
     // seccion nueva de analisis de dos proyectos
     Route::middleware('rol:administrador,gestor')->group(function () {
         Route::get('/analizar', [AnalisisController::class, 'index'])->name('analisis.index');

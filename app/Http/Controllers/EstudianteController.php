@@ -15,7 +15,7 @@ class EstudianteController extends Controller
     public function index(Request $request)
     {
         $query = Estudiante::with(['carrera', 'cuenta'])
-            ->orderByRaw('COALESCE((SELECT name FROM users WHERE users.id = estudiantes.user_id), estudiantes.nombre)');
+            ->orderByRaw('COALESCE(estudiantes.nombre, (SELECT name FROM users WHERE users.id = estudiantes.user_id))');
 
         if ($request->filled('buscar')) {
             $termino = $request->string('buscar')->toString();
@@ -47,11 +47,6 @@ class EstudianteController extends Controller
     public function store(Request $request)
     {
         $datos = $this->validar($request);
-        if (! empty($datos['user_id'])) {
-            $datos['nombre'] = null;
-            $datos['email'] = null;
-        }
-
         Estudiante::create($datos);
 
         return redirect()->route('estudiantes.index')->with('success', 'Estudiante registrado correctamente.');
@@ -76,11 +71,6 @@ class EstudianteController extends Controller
             return back()->withErrors([
                 'carrera_id' => 'No se puede cambiar la carrera de un estudiante que ya tiene proyectos registrados.',
             ])->withInput();
-        }
-
-        if (! empty($datos['user_id'])) {
-            $datos['nombre'] = null;
-            $datos['email'] = null;
         }
 
         $estudiante->update($datos);
@@ -118,6 +108,7 @@ class EstudianteController extends Controller
         $filas = [];
         $errores = [];
         $codigos = [];
+        $correos = [];
         $numeroLinea = 1;
 
         while (($columnas = fgetcsv($archivo, 0, $delimitador)) !== false) {
@@ -160,6 +151,29 @@ class EstudianteController extends Controller
             }
 
             $estudianteExistente = Estudiante::where('codigo', $codigo)->first();
+            if ($email) {
+                $correoNormalizado = mb_strtolower(trim($email));
+
+                if (isset($correos[$correoNormalizado]) && $correos[$correoNormalizado] !== $codigo) {
+                    $errores[] = "Línea {$numeroLinea}: el correo {$email} está repetido en el archivo.";
+
+                    continue;
+                }
+
+                $estudianteConCorreo = Estudiante::where(function ($query) use ($correoNormalizado) {
+                    $query->whereRaw('LOWER(email) = ?', [$correoNormalizado])
+                        ->orWhereHas('cuenta', fn ($cuenta) => $cuenta->whereRaw('LOWER(email) = ?', [$correoNormalizado]));
+                });
+                if ($estudianteExistente) {
+                    $estudianteConCorreo->where('id', '!=', $estudianteExistente->id);
+                }
+
+                if ($estudianteConCorreo->exists()) {
+                    $errores[] = "Línea {$numeroLinea}: el correo ya pertenece a otro estudiante.";
+
+                    continue;
+                }
+            }
             if ($estudianteExistente
                 && $estudianteExistente->proyectos()->exists()
                 && (int) $estudianteExistente->carrera_id !== (int) $carreras[$codigoCarrera]) {
@@ -169,6 +183,9 @@ class EstudianteController extends Controller
             }
 
             $codigos[$codigo] = true;
+            if ($email) {
+                $correos[mb_strtolower(trim($email))] = $codigo;
+            }
             $filas[] = [
                 'codigo' => $codigo,
                 'nombre' => $nombre,
@@ -191,10 +208,6 @@ class EstudianteController extends Controller
             foreach ($filas as $fila) {
                 $estudiante = Estudiante::updateOrCreate(['codigo' => $fila['codigo']], $fila);
 
-                // CSV roster data must not create a second identity for a linked account.
-                if ($estudiante->user_id !== null) {
-                    $estudiante->update(['nombre' => null, 'email' => null]);
-                }
             }
         });
 
@@ -215,14 +228,68 @@ class EstudianteController extends Controller
     {
         return $request->validate([
             'codigo' => ['nullable', 'string', 'max:50', Rule::unique('estudiantes', 'codigo')->ignore($estudiante)],
-            'nombre' => ['required_without:user_id', 'nullable', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
-            'carrera_id' => ['required', Rule::exists('carreras', 'id')],
+            'nombre' => ['required', 'string', 'max:255'],
+            'email' => [
+                'nullable', 'email', 'max:255',
+                function (string $attribute, mixed $value, \Closure $fail) use ($request, $estudiante): void {
+                    $accountEmail = $request->filled('user_id')
+                        ? User::whereKey($request->input('user_id'))->value('email')
+                        : null;
+                    $emails = collect([$value, $accountEmail])
+                        ->filter(fn ($email) => filled($email))
+                        ->map(fn ($email) => mb_strtolower(trim((string) $email)))
+                        ->unique();
+
+                    foreach ($emails as $email) {
+                        $duplicate = Estudiante::where(function ($query) use ($email) {
+                            $query->whereRaw('LOWER(email) = ?', [$email])
+                                ->orWhereHas('cuenta', fn ($cuenta) => $cuenta->whereRaw('LOWER(email) = ?', [$email]));
+                        });
+
+                        if ($estudiante) {
+                            $duplicate->where('id', '!=', $estudiante->id);
+                        }
+
+                        if ($duplicate->exists()) {
+                            $fail('Ya existe un estudiante con ese correo. Edita su ficha para vincular la cuenta y evitar duplicarlo.');
+
+                            return;
+                        }
+                    }
+                },
+            ],
+            'carrera_id' => ['required', Rule::exists('carreras', 'id')->where(fn ($q) => $q
+                ->where('activo', true)
+                ->when($estudiante, fn ($carrera) => $carrera->orWhere('id', $estudiante->carrera_id)))],
             'gestion_ingreso' => ['nullable', 'integer', 'min:2000', 'max:'.(date('Y') + 1)],
             'user_id' => [
                 'nullable',
                 Rule::exists('users', 'id')->where(fn ($q) => $q->where('rol', 'usuario')->where('activo', true)),
                 Rule::unique('estudiantes', 'user_id')->ignore($estudiante),
+                function (string $attribute, mixed $value, \Closure $fail) use ($estudiante): void {
+                    if (! $value) {
+                        return;
+                    }
+
+                    $email = User::whereKey($value)->value('email');
+                    if (! filled($email)) {
+                        return;
+                    }
+
+                    $email = mb_strtolower(trim($email));
+                    $duplicate = Estudiante::where(function ($query) use ($email) {
+                        $query->whereRaw('LOWER(email) = ?', [$email])
+                            ->orWhereHas('cuenta', fn ($cuenta) => $cuenta->whereRaw('LOWER(email) = ?', [$email]));
+                    });
+
+                    if ($estudiante) {
+                        $duplicate->where('id', '!=', $estudiante->id);
+                    }
+
+                    if ($duplicate->exists()) {
+                        $fail('El correo de esta cuenta ya pertenece a otro estudiante. Edita su ficha para vincular la cuenta y evitar duplicarlo.');
+                    }
+                },
             ],
         ]);
     }

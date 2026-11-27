@@ -1,12 +1,12 @@
 <x-app-layout>
-    <x-slot name="header"><div class="page-title"><h2>Estudiantes</h2><span>Registro académico independiente de las cuentas de acceso</span></div></x-slot>
+    <x-slot name="header"><div class="page-title"><h2>Estudiantes</h2></div></x-slot>
 
     <div class="container py-4">
         @if(session('success'))<x-flash-success :message="session('success')" />@endif
         @if($errors->any())<div class="alert alert-danger">{{ $errors->first() }}</div>@endif
 
         <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap mb-3">
-            <div><h3 class="user-section-title">Padrón de estudiantes</h3><p class="user-section-copy">Estos registros no necesitan contraseña ni una cuenta para iniciar sesión.</p></div>
+            <div><h3 class="user-section-title">Padrón de estudiantes</h3></div>
             <a href="{{ route('estudiantes.create') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Nuevo estudiante</a>
         </div>
 

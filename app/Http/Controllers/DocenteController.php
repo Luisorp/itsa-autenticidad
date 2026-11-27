@@ -14,7 +14,7 @@ class DocenteController extends Controller
     public function index(Request $request)
     {
         $query = Docente::with(['carreras', 'cuenta'])
-            ->orderByRaw('COALESCE((SELECT name FROM users WHERE users.id = docentes.user_id), docentes.nombre)');
+            ->orderByRaw('COALESCE(docentes.nombre, (SELECT name FROM users WHERE users.id = docentes.user_id))');
         if ($request->filled('buscar')) {
             $termino = $request->string('buscar')->toString();
             $query->where(fn ($q) => $q->where('nombre', 'like', "%{$termino}%")
@@ -42,11 +42,6 @@ class DocenteController extends Controller
         $validated = $this->validar($request);
         $carreraIds = $validated['carrera_ids'];
         unset($validated['carrera_ids']);
-        if (! empty($validated['user_id'])) {
-            $validated['nombre'] = null;
-            $validated['email'] = null;
-        }
-
         DB::transaction(function () use ($validated, $carreraIds) {
             $docente = Docente::create($validated);
             $docente->carreras()->sync($carreraIds);
@@ -73,11 +68,6 @@ class DocenteController extends Controller
         $validated = $this->validar($request, $docente);
         $carreraIds = $validated['carrera_ids'];
         unset($validated['carrera_ids']);
-        if (! empty($validated['user_id'])) {
-            $validated['nombre'] = null;
-            $validated['email'] = null;
-        }
-
         DB::transaction(function () use ($docente, $validated, $carreraIds) {
             $docente->update($validated);
             $docente->carreras()->sync($carreraIds);
@@ -95,16 +85,72 @@ class DocenteController extends Controller
 
     private function validar(Request $request, ?Docente $docente = null): array
     {
+        $carrerasActuales = $docente?->carreras()->pluck('carreras.id')->all() ?? [];
+
         return $request->validate([
             'codigo' => ['nullable', 'string', 'max:50', Rule::unique('docentes', 'codigo')->ignore($docente)],
-            'nombre' => ['required_without:user_id', 'nullable', 'string', 'max:255'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'nombre' => ['required', 'string', 'max:255'],
+            'email' => [
+                'nullable', 'email', 'max:255',
+                function (string $attribute, mixed $value, \Closure $fail) use ($request, $docente): void {
+                    $accountEmail = $request->filled('user_id')
+                        ? User::whereKey($request->input('user_id'))->value('email')
+                        : null;
+                    $emails = collect([$value, $accountEmail])
+                        ->filter(fn ($email) => filled($email))
+                        ->map(fn ($email) => mb_strtolower(trim((string) $email)))
+                        ->unique();
+
+                    foreach ($emails as $email) {
+                        $duplicate = Docente::where(function ($query) use ($email) {
+                            $query->whereRaw('LOWER(email) = ?', [$email])
+                                ->orWhereHas('cuenta', fn ($cuenta) => $cuenta->whereRaw('LOWER(email) = ?', [$email]));
+                        });
+
+                        if ($docente) {
+                            $duplicate->where('id', '!=', $docente->id);
+                        }
+
+                        if ($duplicate->exists()) {
+                            $fail('Ya existe un docente con ese correo. Edita su ficha para vincular la cuenta y evitar duplicarlo.');
+
+                            return;
+                        }
+                    }
+                },
+            ],
             'carrera_ids' => ['required', 'array', 'min:1'],
-            'carrera_ids.*' => ['integer', Rule::exists('carreras', 'id')],
+            'carrera_ids.*' => ['integer', Rule::exists('carreras', 'id')->where(fn ($q) => $q
+                ->where('activo', true)
+                ->when($carrerasActuales !== [], fn ($carrera) => $carrera->orWhereIn('id', $carrerasActuales)))],
             'user_id' => [
                 'nullable',
                 Rule::exists('users', 'id')->where(fn ($q) => $q->where('rol', 'gestor')->where('activo', true)),
                 Rule::unique('docentes', 'user_id')->ignore($docente),
+                function (string $attribute, mixed $value, \Closure $fail) use ($docente): void {
+                    if (! $value) {
+                        return;
+                    }
+
+                    $email = User::whereKey($value)->value('email');
+                    if (! filled($email)) {
+                        return;
+                    }
+
+                    $email = mb_strtolower(trim($email));
+                    $duplicate = Docente::where(function ($query) use ($email) {
+                        $query->whereRaw('LOWER(email) = ?', [$email])
+                            ->orWhereHas('cuenta', fn ($cuenta) => $cuenta->whereRaw('LOWER(email) = ?', [$email]));
+                    });
+
+                    if ($docente) {
+                        $duplicate->where('id', '!=', $docente->id);
+                    }
+
+                    if ($duplicate->exists()) {
+                        $fail('El correo de esta cuenta ya pertenece a otro docente. Edita su ficha para vincular la cuenta y evitar duplicarlo.');
+                    }
+                },
             ],
         ]);
     }

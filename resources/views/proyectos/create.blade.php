@@ -44,7 +44,7 @@
                         @endforeach
                     </select>
                     @error('carrera_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    <div class="form-text">Se usa para buscar estudiantes y tutores compatibles; el proyecto obtiene la carrera del estudiante.</div>
+                    <div class="form-text"></div>
                 </div>
 
                 <div class="col-md-4 mb-3">
