@@ -1,4 +1,5 @@
 <?php
+// Representa el reporte PDF de un proyecto.
 
 namespace App\Models;
 
@@ -13,11 +14,13 @@ class Reporte extends Model
         'ruta_pdf',
     ];
 
+    // Proyecto al que pertenece el reporte y cuenta que lo generó.
     public function proyecto()
     {
         return $this->belongsTo(ProyectoTitulacion::class, 'proyecto_id');
     }
 
+    // Indica si el PDF del reporte se encuentra disponible.
     public function getArchivoDisponibleAttribute(): bool
     {
         return filled($this->ruta_pdf) && Storage::disk('public')->exists($this->ruta_pdf);

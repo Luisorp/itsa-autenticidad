@@ -1,4 +1,5 @@
 <?php
+// Lista reportes y controla el acceso a sus archivos.
 
 namespace App\Http\Controllers;
 
@@ -7,6 +8,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ReporteController extends Controller
 {
+    // Los usuarios ven solo reportes de sus proyectos; gestión ve el historial.
     public function index()
     {
         $query = Reporte::with(['proyecto', 'generadoPor'])->latest();
@@ -20,6 +22,7 @@ class ReporteController extends Controller
         return view('reportes.index', compact('reportes'));
     }
 
+    // Autoriza la consulta y entrega el archivo PDF guardado.
     public function verArchivo(Reporte $reporte)
     {
         $reporte->loadMissing('proyecto.estudiante');

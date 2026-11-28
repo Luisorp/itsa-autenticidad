@@ -1,4 +1,5 @@
 <?php
+// Guarda el PDF asociado y su texto extraído.
 
 namespace App\Models;
 
@@ -17,11 +18,13 @@ class Documento extends Model
         'contenido_extraido',
     ];
 
+    // Proyecto dueño del PDF y comparaciones en las que participa.
     public function proyecto()
     {
         return $this->belongsTo(ProyectoTitulacion::class, 'proyecto_id');
     }
 
+    // Comprueba si el archivo físico todavía existe en el almacenamiento.
     public function getArchivoDisponibleAttribute(): bool
     {
         return filled($this->ruta_archivo) && Storage::disk('public')->exists($this->ruta_archivo);

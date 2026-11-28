@@ -1,4 +1,5 @@
 <?php
+// Administra carreras y periodos académicos.
 
 namespace App\Http\Controllers;
 
@@ -7,17 +8,20 @@ use Illuminate\Http\Request;
 
 class CarreraController extends Controller
 {
+    // Muestra las carreras registradas.
     public function index()
     {
         $carreras = Carrera::orderBy('nombre')->paginate(10);
         return view('carreras.index', compact('carreras'));
     }
 
+    // Abre el formulario de registro.
     public function create()
     {
         return view('carreras.create');
     }
 
+    // Valida y guarda una carrera nueva.
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -31,11 +35,13 @@ class CarreraController extends Controller
         return redirect()->route('carreras.index')->with('success', 'Carrera creada correctamente.');
     }
 
+    // Carga una carrera para mostrar su formulario de edición.
     public function edit(Carrera $carrera)
     {
         return view('carreras.edit', compact('carrera'));
     }
 
+    // Actualiza los datos académicos de la carrera.
     public function update(Request $request, Carrera $carrera)
     {
         $validated = $request->validate([
@@ -49,6 +55,7 @@ class CarreraController extends Controller
         return redirect()->route('carreras.index')->with('success', 'Carrera actualizada correctamente.');
     }
 
+    // Desactiva o reactiva sin borrar los registros relacionados.
     public function toggleActivo(Carrera $carrera)
     {
         $carrera->update(['activo' => ! $carrera->activo]);

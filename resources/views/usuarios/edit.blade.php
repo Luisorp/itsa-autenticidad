@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Formulario para modificar una cuenta. --}}
     <x-slot name="header"><h2>Editar usuario</h2></x-slot>
 
     <div class="container py-4">

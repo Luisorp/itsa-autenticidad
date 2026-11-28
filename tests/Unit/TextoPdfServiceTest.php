@@ -1,4 +1,5 @@
 <?php
+// Comprueba la lectura y extracción de texto de los PDF.
 
 namespace Tests\Unit;
 

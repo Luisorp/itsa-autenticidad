@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Pantalla para generar y descargar copias SQL. --}}
     <x-slot name="header"><h2>Respaldos de la base de datos</h2></x-slot>
 
     <div class="container py-4">
@@ -10,11 +11,13 @@
             <div class="alert alert-danger">{{ session('error') }}</div>
         @endif
 
+        {{-- La generación se envía por POST para no crear copias con una visita GET. --}}
         <form action="{{ route('respaldos.generar') }}" method="POST" class="mb-4">
             @csrf
             <button type="submit" class="btn btn-primary">Generar nuevo respaldo</button>
         </form>
 
+        {{-- Muestra las copias guardadas y ofrece su descarga individual. --}}
         <table role="table" class="table mobile-record-table table-bordered">
             <thead role="rowgroup">
                 <tr role="row">

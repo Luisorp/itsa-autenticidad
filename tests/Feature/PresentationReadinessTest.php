@@ -1,4 +1,5 @@
 <?php
+// Comprueba permisos y flujos principales para la presentación.
 
 namespace Tests\Feature;
 
@@ -100,10 +101,15 @@ class PresentationReadinessTest extends TestCase
     public function test_upload_of_a_real_pdf_and_reports_with_identical_titles(): void
     {
         $e = $this->escenario();
+        $nuevoEstudiante = Estudiante::create([
+            'codigo' => 'EST-SEGUNDO-PROYECTO',
+            'nombre' => 'Estudiante de segundo proyecto',
+            'carrera_id' => $e['carrera']->id,
+        ]);
         $pdf = Pdf::loadHTML('<h1>INTRODUCCIÓN</h1><p>Esta propuesta automatiza la recepción de documentos académicos y permite validar cada entrega mediante un registro específico para estudiantes.</p>')->output();
         $this->actingAs($e['admin'])->post(route('proyectos.store'), [
             'titulo' => $e['proyecto']->titulo, 'modalidad' => 'proyecto_grado',
-            'carrera_id' => $e['carrera']->id, 'estudiante_id' => $e['estudiante']->id,
+            'carrera_id' => $e['carrera']->id, 'estudiante_id' => $nuevoEstudiante->id,
             'tutor_id' => $e['docente']->id, 'anio' => 2026,
             'documento' => UploadedFile::fake()->createWithContent('real.pdf', $pdf),
         ])->assertRedirect(route('proyectos.index'))->assertSessionHasNoErrors();

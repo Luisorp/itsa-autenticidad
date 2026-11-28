@@ -1,4 +1,5 @@
 <?php
+// Comprueba qué secciones del documento entran en el análisis.
 
 namespace Tests\Unit;
 

@@ -1,7 +1,9 @@
 <x-app-layout>
+{{-- Lista los reportes disponibles para la cuenta. --}}
     <x-slot name="header"><div class="page-title"><h2>Reportes generados</h2><span>{{ Auth::user()->esUsuario() ? 'Resultados de tus proyectos' : 'Historial institucional de reportes' }}</span></div></x-slot>
 
     <div class="container-fluid">
+        {{-- El listado se limita a los reportes que el servidor autorizó para la cuenta. --}}
         <table role="table" class="table mobile-record-table table-bordered">
             <thead role="rowgroup">
                 <tr role="row">

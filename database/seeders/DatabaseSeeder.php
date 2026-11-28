@@ -1,4 +1,5 @@
 <?php
+// Punto de entrada para cargar datos iniciales de prueba.
 
 namespace Database\Seeders;
 

@@ -1,4 +1,5 @@
 <?php
+// Reconoce las secciones que se incluyen en el análisis.
 
 namespace App\Services;
 
@@ -86,11 +87,13 @@ class SeccionesDocumentoService
         ];
     }
 
+    // Indica si el PDF contiene suficiente texto para realizar el análisis.
     public function tieneContenidoAnalizable(string $texto): bool
     {
         return $this->extraer($texto)['texto'] !== '';
     }
 
+    // Normaliza encabezados para reconocerlos aunque cambien tildes o espacios.
     private function normalizar(string $linea): string
     {
         $linea = strtr(mb_strtolower(trim($linea), 'UTF-8'), [
@@ -100,11 +103,13 @@ class SeccionesDocumentoService
         return preg_replace('/\s+/u', ' ', str_replace(['–', '—'], '-', $linea));
     }
 
+    // Detecta títulos de partes que no deben entrar en la comparación.
     private function esSeccionExcluida(string $titulo): bool
     {
         return (bool) preg_match('/^(?:marco (?:teorico(?:(?: y)? conceptual)?|conceptual|referencial)|fundamentacion teorica|fundamento teorico|sustento teorico|bases teoricas|revision (?:de la )?literatura|bibliografia|referencias(?: bibliograficas)?|anexos?|apendices?|agradecimientos|dedicatoria|(?:indice|contenido)(?: (?:general|de .+))?|tabla de contenido)[\s:.-]*$/', $titulo);
     }
 
+    // Asigna cada encabezado a una sección que sí se incluye en el análisis.
     private function clasificarSeccion(string $titulo): ?string
     {
         return match (true) {
@@ -116,6 +121,7 @@ class SeccionesDocumentoService
         };
     }
 
+    // Convierte el número romano de un capítulo a su equivalente decimal.
     private function numeroRomano(string $numero): int
     {
         $valores = ['i' => 1, 'v' => 5, 'x' => 10, 'l' => 50, 'c' => 100, 'd' => 500, 'm' => 1000];

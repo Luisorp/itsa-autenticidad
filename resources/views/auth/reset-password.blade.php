@@ -1,4 +1,5 @@
 <x-guest-layout>
+{{-- Formulario para establecer una contraseña nueva. --}}
     <form method="POST" action="{{ route('password.store') }}">
         @csrf
 

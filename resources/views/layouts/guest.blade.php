@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{{-- Diseño de las pantallas públicas y de acceso. --}}
 <html lang="es">
 <head>
     <meta charset="utf-8">

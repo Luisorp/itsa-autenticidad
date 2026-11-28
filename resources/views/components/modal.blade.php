@@ -1,3 +1,4 @@
+{{-- Ventana emergente reutilizable con control de foco. --}}
 @props([
     'name',
     'show' => false,

@@ -1,4 +1,5 @@
 <?php
+// Extrae texto legible desde archivos PDF.
 
 namespace App\Services;
 
@@ -8,6 +9,7 @@ class TextoPdfService
 {
     public function __construct(private readonly Parser $parser) {}
 
+    // Lee el texto del PDF; devuelve null si el archivo no permite extraerlo.
     public function extraer(string $ruta): ?string
     {
         try {

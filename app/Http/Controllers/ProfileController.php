@@ -1,4 +1,5 @@
 <?php
+// Muestra y actualiza los datos de la cuenta activa.
 
 namespace App\Http\Controllers;
 
@@ -11,9 +12,7 @@ use Illuminate\View\View;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
+    // Muestra los datos actuales de la cuenta.
     public function edit(Request $request): View
     {
         return view('profile.edit', [
@@ -21,13 +20,12 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * Update the user's profile information.
-     */
+    // Guarda los cambios y solicita verificar el correo si fue modificado.
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $request->user()->fill($request->validated());
 
+        // Si cambia el correo, la cuenta debe verificar la nueva dirección.
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;
         }
@@ -37,9 +35,7 @@ class ProfileController extends Controller
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }
 
-    /**
-     * Delete the user's account.
-     */
+    // Desconecta la sesión y elimina la cuenta tras validar la contraseña.
     public function destroy(Request $request): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [
@@ -48,6 +44,7 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
+        // Cierra la sesión antes de eliminar la cuenta y limpiar sus tokens.
         Auth::logout();
 
         $user->delete();

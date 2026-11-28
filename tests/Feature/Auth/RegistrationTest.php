@@ -1,4 +1,5 @@
 <?php
+// Comprueba el registro de cuentas.
 
 namespace Tests\Feature\Auth;
 

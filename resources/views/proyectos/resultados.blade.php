@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Resultados de comparación con el repositorio. --}}
     <x-slot name="header">
         <div>
             <h2>Resultados de similitud: {{ $proyecto->titulo }}</h2>

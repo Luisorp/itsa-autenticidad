@@ -1,4 +1,5 @@
 <nav id="app-sidebar" class="sidebar d-flex flex-column" aria-label="Navegación principal">
+    {{-- Marca, enlaces de navegación y opciones según el rol. --}}
     <div class="sidebar-brand">
         <svg class="sidebar-shield" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M12 2L4 5V11C4 16.55 7.16 21.74 12 23C16.84 21.74 20 16.55 20 11V5L12 2Z" fill="#A7E36D"/>
@@ -10,6 +11,7 @@
         </button>
     </div>
 
+    {{-- Menú lateral: cada bloque se muestra según los permisos del rol. --}}
     <ul class="nav flex-column sidebar-nav">
         <li class="nav-item">
             <a class="nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
@@ -65,6 +67,7 @@
         </li>
     </ul>
 
+    {{-- Navegación compacta para móviles con accesos adicionales en el menú. --}}
     <div class="mobile-navigation" aria-label="Navegación móvil">
         <a class="mobile-nav-link {{ request()->routeIs('dashboard') ? 'active' : '' }}" href="{{ route('dashboard') }}">
             <i class="bi bi-speedometer2"></i><span>Inicio</span>
@@ -100,6 +103,7 @@
         </div>
     </div>
 
+    {{-- Acceso al perfil y cierre seguro de la sesión actual. --}}
     <div class="sidebar-footer dropdown">
         <a href="#" class="d-flex align-items-center dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Cuenta: {{ Auth::user()->name }}">
             <i class="bi bi-person-circle"></i><span class="sidebar-user-name">{{ Auth::user()->name }}</span>

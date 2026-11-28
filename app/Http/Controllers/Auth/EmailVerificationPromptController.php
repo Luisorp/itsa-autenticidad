@@ -1,4 +1,5 @@
 <?php
+// Solicita verificar el correo cuando hace falta.
 
 namespace App\Http\Controllers\Auth;
 

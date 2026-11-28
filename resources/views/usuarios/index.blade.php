@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Listado y administración de cuentas. --}}
     <x-slot name="header"><h2>Usuarios</h2></x-slot>
 
     <div class="container py-4">
@@ -17,6 +18,7 @@
             <a href="{{ route('usuarios.create') }}" class="btn btn-primary"><i class="bi bi-person-plus me-1"></i> Nuevo usuario</a>
         </div>
 
+        {{-- Las pestañas muestran las cuentas separadas por tipo de rol. --}}
         <nav class="user-role-tabs" aria-label="Clasificación de usuarios">
             @foreach($roles as $valor => $nombre)
                 <a href="{{ route('usuarios.index', ['rol' => $valor]) }}" class="user-role-tab {{ $rolActual === $valor ? 'active' : '' }}" @if($rolActual === $valor) aria-current="page" @endif>
@@ -34,6 +36,7 @@
             <strong>{{ $roles[$rolActual] }}</strong>
         </div>
 
+        {{-- Datos de la cuenta y acciones administrativas disponibles. --}}
         <table role="table" class="table mobile-record-table table-striped table-bordered align-middle">
             <thead role="rowgroup">
                 <tr role="row">

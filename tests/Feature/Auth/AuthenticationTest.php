@@ -1,4 +1,5 @@
 <?php
+// Comprueba el inicio y cierre de sesión.
 
 namespace Tests\Feature\Auth;
 

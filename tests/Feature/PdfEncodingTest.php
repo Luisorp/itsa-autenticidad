@@ -1,4 +1,5 @@
 <?php
+// Comprueba la extracción de texto con distintas codificaciones PDF.
 
 namespace Tests\Feature;
 

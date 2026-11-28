@@ -1,3 +1,4 @@
+// Indica a Tailwind qué vistas revisar y cómo extender sus estilos.
 import defaultTheme from 'tailwindcss/defaultTheme';
 import forms from '@tailwindcss/forms';
 

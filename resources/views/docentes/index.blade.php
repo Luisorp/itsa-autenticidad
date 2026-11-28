@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Listado y administración de tutores. --}}
     <x-slot name="header"><div class="page-title"><h2>Docentes tutores</h2><span>Directorio académico para la asignación de proyectos</span></div></x-slot>
     <div class="container py-4">
         @if(session('success'))<x-flash-success :message="session('success')" />@endif

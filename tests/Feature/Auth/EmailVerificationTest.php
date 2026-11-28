@@ -1,4 +1,5 @@
 <?php
+// Comprueba la verificación de correo.
 
 namespace Tests\Feature\Auth;
 

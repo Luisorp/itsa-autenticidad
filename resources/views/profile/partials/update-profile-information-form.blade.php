@@ -1,4 +1,5 @@
 <section aria-labelledby="profile-information-title">
+{{-- Formulario para cambiar nombre y correo. --}}
     <header class="mb-4">
         <h3 id="profile-information-title" class="h5"><i class="bi bi-person-circle me-2" aria-hidden="true"></i>Datos de mi cuenta</h3>
         <p class="text-muted mb-0">Actualiza tu nombre y el correo que utilizas para iniciar sesión.</p>

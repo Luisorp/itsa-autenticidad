@@ -1,4 +1,5 @@
 <?php
+// Valida el acceso y controla intentos de inicio de sesión.
 
 namespace App\Http\Requests\Auth;
 
@@ -12,19 +13,13 @@ use Illuminate\Validation\ValidationException;
 
 class LoginRequest extends FormRequest
 {
-    /**
-     * Determine if the user is authorized to make this request.
-     */
+    // Permite validar los datos enviados desde el formulario de acceso.
     public function authorize(): bool
     {
         return true;
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
+    // Exige correo válido y contraseña para intentar el inicio de sesión.
     public function rules(): array
     {
         return [
@@ -33,11 +28,8 @@ class LoginRequest extends FormRequest
         ];
     }
 
-    /**
-     * Attempt to authenticate the request's credentials.
-     *
-     * @throws ValidationException
-     */
+    // Verifica credenciales, estado de la cuenta y límite de intentos.
+    /** @throws ValidationException */
     public function authenticate(): void
     {
         $this->ensureIsNotRateLimited();
@@ -62,11 +54,8 @@ class LoginRequest extends FormRequest
         RateLimiter::clear($this->throttleKey());
     }
 
-    /**
-     * Ensure the login request is not rate limited.
-     *
-     * @throws ValidationException
-     */
+    // Bloquea temporalmente nuevos intentos cuando se supera el máximo permitido.
+    /** @throws ValidationException */
     public function ensureIsNotRateLimited(): void
     {
         if (! RateLimiter::tooManyAttempts($this->throttleKey(), 5)) {
@@ -85,9 +74,7 @@ class LoginRequest extends FormRequest
         ]);
     }
 
-    /**
-     * Get the rate limiting throttle key for the request.
-     */
+    // Identifica los intentos usando correo e IP del equipo.
     public function throttleKey(): string
     {
         return Str::transliterate(Str::lower($this->string('email')).'|'.$this->ip());

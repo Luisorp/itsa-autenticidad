@@ -1,4 +1,5 @@
 <?php
+// Rutas principales y permisos de cada módulo del sistema.
 
 use App\Http\Controllers\AnalisisController;
 use App\Http\Controllers\CarreraController;
@@ -18,9 +19,11 @@ Route::get('/', function () {
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['auth', 'verified'])->name('dashboard');
 
+// Listado de reportes: cada cuenta solo puede abrir los que le corresponden.
 Route::get('/reportes', [ReporteController::class, 'index'])->middleware('auth')->name('reportes.index');
 Route::get('/reportes/{reporte}/archivo', [ReporteController::class, 'verArchivo'])->middleware('auth')->name('reportes.archivo');
 
+// Perfil, catálogo de proyectos y registros académicos.
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -29,14 +32,14 @@ Route::middleware('auth')->group(function () {
     Route::patch('/carreras/{carrera}/toggle-activo', [CarreraController::class, 'toggleActivo'])->middleware(['auth', 'admin'])->name('carreras.toggle-activo');
 
     Route::resource('proyectos', ProyectoTitulacionController::class)->only(['index'])->middleware('auth');
-    // Ruta analisis de proyectos
+    // El catálogo es de consulta; crear y editar requiere rol de gestión.
     Route::resource('proyectos', ProyectoTitulacionController::class)->only(['create', 'store', 'edit', 'update'])->middleware(['auth', 'rol:administrador,gestor']);
     Route::patch('/proyectos/{proyecto}/archivo', [ProyectoTitulacionController::class, 'toggleArchivado'])->middleware(['auth', 'admin'])->name('proyectos.archivo');
     Route::post('/proyectos/{proyecto}/analizar', [ProyectoTitulacionController::class, 'analizar'])->middleware(['auth', 'rol:administrador,gestor'])->name('proyectos.analizar');
     Route::get('/proyectos/{proyecto}/resultados', [ProyectoTitulacionController::class, 'resultados'])->middleware('auth')->name('proyectos.resultados');
     Route::get('/proyectos/{proyecto}/documento', [ProyectoTitulacionController::class, 'verDocumento'])->middleware('auth')->name('proyectos.documento');
     Route::get('/proyectos/{proyecto}/reporte', [ProyectoTitulacionController::class, 'reporte'])->middleware(['auth', 'rol:administrador,gestor'])->name('proyectos.reporte');
-    // seccion nueva de analisis de dos proyectos
+    // Comparación directa y administración de estudiantes y docentes.
     Route::middleware('rol:administrador,gestor')->group(function () {
         Route::get('/analizar', [AnalisisController::class, 'index'])->name('analisis.index');
         Route::get('/analizar/proyectos/buscar', [AnalisisController::class, 'buscarProyectos'])->name('analisis.proyectos.buscar');
@@ -54,7 +57,7 @@ Route::middleware('auth')->group(function () {
     });
 
 });
-// Ruta Usuario controler mas el mideware par el acceso de administrador
+// Cuentas y respaldos están disponibles únicamente para el administrador.
 Route::middleware(['auth', 'admin'])->group(function () {
     Route::resource('usuarios', UsuarioController::class)->except(['show', 'destroy']);
     Route::patch('/usuarios/{usuario}/toggle-activo', [UsuarioController::class, 'toggleActivo'])->name('usuarios.toggle-activo');

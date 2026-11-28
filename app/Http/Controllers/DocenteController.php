@@ -1,4 +1,5 @@
 <?php
+// Registra y administra docentes tutores.
 
 namespace App\Http\Controllers;
 
@@ -11,6 +12,7 @@ use Illuminate\Validation\Rule;
 
 class DocenteController extends Controller
 {
+    // Lista y permite buscar tutores por sus datos.
     public function index(Request $request)
     {
         $query = Docente::with(['carreras', 'cuenta'])
@@ -29,6 +31,7 @@ class DocenteController extends Controller
         return view('docentes.index', compact('docentes'));
     }
 
+    // Prepara cuentas y carreras que pueden vincularse al tutor.
     public function create()
     {
         $cuentas = User::where('rol', 'gestor')->where('activo', true)->whereDoesntHave('docente')->orderBy('name')->get();
@@ -37,6 +40,7 @@ class DocenteController extends Controller
         return view('docentes.create', compact('cuentas', 'carreras'));
     }
 
+    // Registra el tutor y asigna sus carreras en una sola operación.
     public function store(Request $request)
     {
         $validated = $this->validar($request);
@@ -50,6 +54,7 @@ class DocenteController extends Controller
         return redirect()->route('docentes.index')->with('success', 'Docente registrado correctamente.');
     }
 
+    // Carga la ficha y sus asignaciones actuales.
     public function edit(Docente $docente)
     {
         $cuentas = User::where('rol', 'gestor')->where('activo', true)
@@ -63,6 +68,7 @@ class DocenteController extends Controller
         return view('docentes.edit', compact('docente', 'cuentas', 'carreras'));
     }
 
+    // Actualiza los datos y carreras asignadas al tutor.
     public function update(Request $request, Docente $docente)
     {
         $validated = $this->validar($request, $docente);
@@ -76,6 +82,7 @@ class DocenteController extends Controller
         return redirect()->route('docentes.index')->with('success', 'Docente actualizado correctamente.');
     }
 
+    // Cambia el estado sin eliminar la ficha académica.
     public function toggleActivo(Docente $docente)
     {
         $docente->update(['activo' => ! $docente->activo]);
@@ -83,6 +90,7 @@ class DocenteController extends Controller
         return back()->with('success', $docente->activo ? 'Docente activado.' : 'Docente desactivado.');
     }
 
+    // Comprueba campos, correo, carreras y cuenta vinculada.
     private function validar(Request $request, ?Docente $docente = null): array
     {
         $carrerasActuales = $docente?->carreras()->pluck('carreras.id')->all() ?? [];

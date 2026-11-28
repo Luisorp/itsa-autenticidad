@@ -1,4 +1,5 @@
 <?php
+// Calcula coincidencias textuales y porcentajes.
 
 namespace App\Services;
 
@@ -271,6 +272,7 @@ class SimilitudService
         return $seleccionados;
     }
 
+    // Divide el contenido en fragmentos manejables para buscar coincidencias locales.
     private function segmentarTexto(string $texto): array
     {
         $bloques = preg_split('/(?<=[.!?])\s+|\R{2,}/u', trim($texto), -1, PREG_SPLIT_NO_EMPTY) ?: [];
@@ -299,6 +301,7 @@ class SimilitudService
         return $fragmentos;
     }
 
+    // Unifica mayúsculas y tildes para comparar textos con formatos distintos.
     private function normalizarTexto(string $texto): string
     {
         return strtr(mb_strtolower(trim($texto), 'UTF-8'), [
@@ -323,6 +326,8 @@ class SimilitudService
         return $secuencias;
     }
 
+    // Calcula el porcentaje a partir de las secuencias compartidas.
+    // Compara frecuencias de secuencias y calcula el porcentaje simétrico.
     private function compararSecuencias(array $a, array $b): array
     {
         $comunes = 0;

@@ -1,4 +1,5 @@
 <?php
+// Comprueba registro, acceso y actualización de proyectos y PDF.
 
 namespace Tests\Feature;
 
@@ -48,12 +49,17 @@ class ProjectFilesTest extends TestCase
     {
         [$administrador, $proyecto] = $this->projectFixture();
         $proyecto->carrera->update(['periodicidad' => 'semestral']);
+        $nuevoEstudiante = Estudiante::create([
+            'codigo' => 'EST-NUEVO-PERIODO',
+            'nombre' => 'Estudiante de otro proyecto',
+            'carrera_id' => $proyecto->carrera_id,
+        ]);
 
         $this->actingAs($administrador)->from(route('proyectos.create'))->post(route('proyectos.store'), [
             'titulo' => 'Proyecto con periodicidad heredada',
             'modalidad' => 'proyecto_grado',
             'carrera_id' => $proyecto->carrera_id,
-            'estudiante_id' => $proyecto->estudiante_id,
+            'estudiante_id' => $nuevoEstudiante->id,
             'anio' => 2026,
             'documento' => UploadedFile::fake()->create('proyecto.pdf', 20, 'application/pdf'),
         ])->assertRedirect(route('proyectos.index'))->assertSessionHasNoErrors();

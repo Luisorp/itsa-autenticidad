@@ -1,4 +1,5 @@
 <?php
+// Opciones para mantener la sesión de cada cuenta.
 
 use Illuminate\Support\Str;
 

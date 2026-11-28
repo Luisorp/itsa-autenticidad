@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Formulario para editar el proyecto o reemplazar el PDF. --}}
     <x-slot name="header"><h2>Editar proyecto</h2></x-slot>
 
     <div class="container py-4">
@@ -18,6 +19,7 @@
                 @error('resumen')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
+            {{-- Modalidad actual y datos académicos asociados al proyecto. --}}
             <fieldset class="mb-4">
                 <legend class="form-label mb-2">Modalidad de graduación</legend>
                 <div class="graduation-modes">
@@ -35,6 +37,7 @@
                 @error('modalidad')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
             </fieldset>
 
+            {{-- La carrera se obtiene del estudiante; aquí se muestran participantes. --}}
             <div class="row">
                 <div class="col-md-4 mb-3">
                     <label class="form-label">Carrera del estudiante</label>
@@ -49,7 +52,7 @@
 
                 <div class="col-md-4 mb-3">
                     <label class="form-label">Estudiante</label>
-                    <div class="project-picker @error('estudiante_id') is-invalid @enderror" data-academic-picker data-search-url="{{ route('proyectos.estudiantes.buscar') }}" data-selected-id="{{ old('estudiante_id', $estudianteSeleccionado?->id) }}" data-selected-label="{{ $estudianteSeleccionado?->nombre }}">
+                    <div class="project-picker @error('estudiante_id') is-invalid @enderror" data-academic-picker data-project-id="{{ $proyecto->id }}" data-search-url="{{ route('proyectos.estudiantes.buscar') }}" data-selected-id="{{ old('estudiante_id', $estudianteSeleccionado?->id) }}" data-selected-label="{{ $estudianteSeleccionado?->nombre }}">
                         <input type="hidden" name="estudiante_id" value="{{ old('estudiante_id', $estudianteSeleccionado?->id) }}" data-academic-value>
                         <div class="project-search-field"><i class="bi bi-search"></i><input type="search" autocomplete="off" placeholder="Escribe nombre, código o correo" aria-label="Buscar estudiante" data-academic-search><button type="button" aria-label="Limpiar estudiante" data-academic-clear hidden><i class="bi bi-x-lg"></i></button></div>
                         <div class="project-search-results" data-academic-results role="listbox" hidden></div>
@@ -87,6 +90,7 @@
                 @endif
             </div>
 
+            {{-- Guarda cambios o vuelve al catálogo sin enviar el formulario. --}}
             <button type="submit" class="btn btn-primary">Actualizar</button>
             <a href="{{ route('proyectos.index') }}" class="btn btn-secondary">Cancelar</a>
         </form>

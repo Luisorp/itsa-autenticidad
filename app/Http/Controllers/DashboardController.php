@@ -1,4 +1,5 @@
 <?php
+// Prepara indicadores y accesos del panel principal.
 
 namespace App\Http\Controllers;
 
@@ -8,6 +9,7 @@ use App\Models\ProyectoTitulacion;
 
 class DashboardController extends Controller
 {
+    // Calcula los indicadores visibles según el rol de la cuenta.
     public function index()
     {
         $totalCarreras = Carrera::where('activo', true)->count();

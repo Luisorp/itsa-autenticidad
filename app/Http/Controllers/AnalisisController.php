@@ -1,6 +1,5 @@
 <?php
-
-// seccion de analisi de dos proyectos
+// Compara dos proyectos internos y presenta coincidencias textuales.
 
 namespace App\Http\Controllers;
 
@@ -15,6 +14,7 @@ use Illuminate\Validation\ValidationException;
 
 class AnalisisController extends Controller
 {
+    // Carga la pantalla y conserva las selecciones del formulario.
     public function index(Request $request)
     {
         $proyectoA = $this->proyectoSeleccionable($request->old('proyecto_a', $request->input('proyecto_a')));
@@ -23,6 +23,7 @@ class AnalisisController extends Controller
         return view('analisis.index', compact('proyectoA', 'proyectoB'));
     }
 
+    // Devuelve proyectos compatibles para el buscador de la pantalla.
     public function buscarProyectos(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -73,6 +74,7 @@ class AnalisisController extends Controller
         return response()->json(['data' => $proyectos]);
     }
 
+    // Valida los proyectos, compara su texto y muestra el resultado.
     public function comparar(Request $request, SeccionesDocumentoService $secciones)
     {
         $validated = $request->validate([
@@ -129,6 +131,7 @@ class AnalisisController extends Controller
         return view('analisis.index', compact('proyectoA', 'proyectoB', 'porcentaje', 'coincidencias', 'explicacion', 'alcanceA', 'alcanceB'));
     }
 
+    // Acepta solo un proyecto que el usuario tenga permiso para analizar.
     private function proyectoSeleccionable(mixed $id): ?ProyectoTitulacion
     {
         if (! is_numeric($id)) {

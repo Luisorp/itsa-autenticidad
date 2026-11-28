@@ -1,4 +1,5 @@
 <?php
+// Permite cambiar la contraseña desde el perfil.
 
 namespace App\Http\Controllers\Auth;
 

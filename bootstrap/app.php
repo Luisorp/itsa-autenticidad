@@ -1,4 +1,5 @@
 <?php
+// Configura rutas, middleware y manejo de errores de Laravel.
 
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;

@@ -1,4 +1,5 @@
 <?php
+// Rutas para iniciar sesión y recuperar el acceso.
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmablePasswordController;

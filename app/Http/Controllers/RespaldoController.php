@@ -1,4 +1,5 @@
 <?php
+// Genera y permite descargar copias SQL.
 
 namespace App\Http\Controllers;
 
@@ -7,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class RespaldoController extends Controller
 {
+    // Prepara la carpeta privada donde se guardan las copias SQL.
     protected function rutaRespaldos(): string
     {
         $ruta = config('filesystems.backups_path', storage_path('app/respaldos'));
@@ -18,6 +20,7 @@ class RespaldoController extends Controller
         return $ruta;
     }
 
+    // Muestra las copias existentes para que el administrador las descargue.
     public function index()
     {
         $archivos = collect(File::files($this->rutaRespaldos()))
@@ -31,16 +34,19 @@ class RespaldoController extends Controller
         return view('respaldos.index', compact('archivos'));
     }
 
+    // Exporta los registros de las tablas principales a un archivo SQL.
     public function generar()
     {
         $nombreArchivo = 'respaldo_' . now()->format('Y-m-d_His_u') . '.sql';
         $ruta = $this->rutaRespaldos() . DIRECTORY_SEPARATOR . $nombreArchivo;
 
+        // Ordena las tablas para exportar primero las principales y luego sus dependencias.
         $tablas = ['carreras', 'users', 'estudiantes', 'docentes', 'carrera_docente', 'proyectos_titulacion', 'documentos', 'comparaciones', 'reportes'];
         $mysql = DB::getDriverName() === 'mysql';
         $pdo = DB::connection()->getPdo();
 
         $sql = "-- Respaldo generado el " . now()->format('d/m/Y H:i:s') . "\n";
+        // Desactiva temporalmente las restricciones para poder restaurar las relaciones.
         $sql .= $mysql ? "SET FOREIGN_KEY_CHECKS=0;\n\n" : "PRAGMA foreign_keys=OFF;\n\n";
         foreach (array_reverse($tablas) as $tabla) {
             $sql .= "DELETE FROM `{$tabla}`;\n";
@@ -56,6 +62,7 @@ class RespaldoController extends Controller
 
             $sql .= "-- Tabla: {$tabla}\n";
 
+            // Convierte cada fila en una sentencia INSERT compatible con el motor activo.
             foreach ($filas as $fila) {
                 $datos = (array) $fila;
                 $columnas = array_keys($datos);
@@ -76,6 +83,7 @@ class RespaldoController extends Controller
         return redirect()->route('respaldos.index')->with('success', 'Respaldo generado correctamente.');
     }
 
+    // Comprueba que el archivo exista antes de enviarlo al navegador.
     public function descargar(string $archivo)
     {
         $ruta = $this->rutaRespaldos() . DIRECTORY_SEPARATOR . basename($archivo);

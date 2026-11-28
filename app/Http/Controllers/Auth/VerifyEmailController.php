@@ -1,4 +1,5 @@
 <?php
+// Confirma el correo de la cuenta.
 
 namespace App\Http\Controllers\Auth;
 

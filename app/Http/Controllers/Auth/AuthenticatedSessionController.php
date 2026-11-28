@@ -1,4 +1,5 @@
 <?php
+// Valida el inicio y cierre de sesión.
 
 namespace App\Http\Controllers\Auth;
 

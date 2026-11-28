@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Panel principal con resumen y accesos por rol. --}}
     <x-slot name="header">
         <div class="page-title"><h2>Dashboard</h2><span>Resumen general del sistema</span></div>
     </x-slot>

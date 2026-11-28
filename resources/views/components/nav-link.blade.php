@@ -1,3 +1,4 @@
+{{-- Enlace reutilizable de navegación. --}}
 @props(['active'])
 
 @php

@@ -1,4 +1,5 @@
 <?php
+// Prepara el diseño común de las pantallas internas.
 
 namespace App\View\Components;
 

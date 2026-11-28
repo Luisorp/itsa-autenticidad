@@ -1,4 +1,5 @@
 <?php
+// Comprueba el cálculo de coincidencias y porcentajes.
 
 namespace Tests\Unit;
 

@@ -1,4 +1,5 @@
 <?php
+// Comprueba la gestión de estudiantes, docentes y carreras.
 
 namespace Tests\Feature;
 
@@ -46,6 +47,21 @@ class AcademicRecordsTest extends TestCase
         $this->assertDatabaseHas('docentes', ['codigo' => 'DOC-001', 'user_id' => null]);
         $this->assertDatabaseHas('carrera_docente', ['carrera_id' => $carrera->id]);
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_teacher_requires_a_career_and_shows_the_message_in_spanish(): void
+    {
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+
+        $this->actingAs($gestor)->post(route('docentes.store'), [
+            'codigo' => 'DOC-SIN-CARRERA',
+            'nombre' => 'Docente de prueba',
+            'carrera_ids' => [],
+        ])->assertSessionHasErrors([
+            'carrera_ids' => 'Selecciona al menos una carrera para el docente.',
+        ]);
+
+        $this->assertDatabaseCount('docentes', 0);
     }
 
     public function test_manager_can_import_students_from_csv(): void
@@ -347,5 +363,70 @@ class AcademicRecordsTest extends TestCase
             'anio' => 2026,
             'documento' => UploadedFile::fake()->create('proyecto.pdf', 20, 'application/pdf'),
         ])->assertRedirect(route('proyectos.create'))->assertSessionHasErrors('tutor_id');
+    }
+
+    public function test_a_student_with_an_existing_project_is_hidden_and_cannot_be_assigned_again(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $estudiante = Estudiante::create([
+            'codigo' => 'EST-REPETIDO', 'nombre' => 'Ana Estudiante', 'carrera_id' => $carrera->id, 'activo' => true,
+        ]);
+        $proyectoExistente = ProyectoTitulacion::create([
+            'titulo' => 'Proyecto anterior', 'modalidad' => 'proyecto_grado',
+            'estudiante_id' => $estudiante->id, 'anio' => 2025, 'activo' => false,
+        ]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+
+        $this->actingAs($gestor)
+            ->getJson(route('proyectos.estudiantes.buscar', ['carrera_id' => $carrera->id, 'q' => 'Ana']))
+            ->assertOk()
+            ->assertJsonCount(0, 'data');
+
+        // En edición, el proyecto actual puede seguir mostrando a su estudiante asignado.
+        $this->getJson(route('proyectos.estudiantes.buscar', [
+            'carrera_id' => $carrera->id,
+            'q' => 'Ana',
+            'proyecto_id' => $proyectoExistente->id,
+        ]))->assertOk()->assertJsonPath('data.0.id', $estudiante->id);
+
+        $this->from(route('proyectos.create'))->post(route('proyectos.store'), [
+            'titulo' => 'Segundo proyecto',
+            'modalidad' => 'proyecto_grado',
+            'carrera_id' => $carrera->id,
+            'estudiante_id' => $estudiante->id,
+            'anio' => 2026,
+            'documento' => UploadedFile::fake()->create('segundo.pdf', 20, 'application/pdf'),
+        ])->assertSessionHasErrors([
+            'estudiante_id' => 'Este estudiante ya tiene un proyecto registrado. Selecciona otro estudiante.',
+        ]);
+
+        $this->assertDatabaseCount('proyectos_titulacion', 1);
+    }
+
+    public function test_project_can_be_edited_without_replacing_its_current_student(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $estudiante = Estudiante::create([
+            'codigo' => 'EST-EDITAR', 'nombre' => 'Estudiante actual', 'carrera_id' => $carrera->id, 'activo' => true,
+        ]);
+        $proyecto = ProyectoTitulacion::create([
+            'titulo' => 'Proyecto inicial', 'modalidad' => 'proyecto_grado',
+            'estudiante_id' => $estudiante->id, 'anio' => 2026,
+        ]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+
+        $this->actingAs($gestor)->put(route('proyectos.update', $proyecto), [
+            'titulo' => 'Proyecto actualizado',
+            'modalidad' => 'proyecto_grado',
+            'carrera_id' => $carrera->id,
+            'estudiante_id' => $estudiante->id,
+            'anio' => 2026,
+        ])->assertRedirect(route('proyectos.index'));
+
+        $this->assertDatabaseHas('proyectos_titulacion', [
+            'id' => $proyecto->id,
+            'titulo' => 'Proyecto actualizado',
+            'estudiante_id' => $estudiante->id,
+        ]);
     }
 }

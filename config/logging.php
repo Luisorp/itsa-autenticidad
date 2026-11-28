@@ -1,4 +1,5 @@
 <?php
+// Canales donde se guardan los mensajes y errores.
 
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;

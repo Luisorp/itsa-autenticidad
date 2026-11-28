@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Formulario para registrar un proyecto y adjuntar el PDF. --}}
     <x-slot name="header"><h2>Registrar proyecto de titulación</h2></x-slot>
 
     <div class="container py-4">
@@ -17,6 +18,7 @@
                 @error('resumen')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
+            {{-- La modalidad define el tipo de trabajo que se registrará. --}}
             <fieldset class="mb-4">
                 <legend class="form-label mb-2">Modalidad de graduación</legend>
                 <div class="graduation-modes">
@@ -34,6 +36,7 @@
                 @error('modalidad')<div class="text-danger small mt-2">{{ $message }}</div>@enderror
             </fieldset>
 
+            {{-- La carrera filtra estudiantes y tutores disponibles. --}}
             <div class="row">
                 <div class="col-md-4 mb-3">
                     <label class="form-label">Carrera del estudiante</label>
@@ -77,11 +80,13 @@
             </div>
 
             <div class="mb-3">
+                {{-- PDF de origen para extraer el texto que analizará el sistema. --}}
                 <label class="form-label">Documento PDF</label>
                 <input type="file" name="documento" accept="application/pdf" class="form-control @error('documento') is-invalid @enderror">
                 @error('documento')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
+            {{-- Confirma el registro o cancela y vuelve al catálogo. --}}
             <button type="submit" class="btn btn-primary">Guardar</button>
             <a href="{{ route('proyectos.index') }}" class="btn btn-secondary">Cancelar</a>
         </form>

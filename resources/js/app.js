@@ -1,5 +1,6 @@
 
 
+// Interacciones de la interfaz: avisos, navegación y búsquedas de formularios.
 import Alpine from 'alpinejs';
 import { Alert } from 'bootstrap';
 
@@ -7,7 +8,7 @@ window.Alpine = Alpine;
 
 Alpine.start();
 
-// Only transient confirmations expire; analysis results and errors stay visible.
+// Los avisos de éxito se cierran solos; errores y resultados permanecen visibles.
 document.querySelectorAll('[data-success-notice]').forEach((notice) => {
     let timer;
     const pause = () => window.clearTimeout(timer);
@@ -25,6 +26,7 @@ document.querySelectorAll('[data-success-notice]').forEach((notice) => {
     schedule();
 });
 
+// Recuerda si la persona dejó contraído el menú lateral.
 const sidebar = document.querySelector('#app-sidebar');
 const sidebarToggle = sidebar?.querySelector('[data-sidebar-toggle]');
 
@@ -68,6 +70,7 @@ if (sidebar && sidebarToggle) {
     desktop.addEventListener('change', () => applySidebarState(savedPreference()));
 }
 
+// Aplica una pausa breve antes de enviar la búsqueda del catálogo.
 document.querySelectorAll('[data-catalog-filter-form]').forEach((form) => {
     const searchInput = form.querySelector('[data-catalog-search-input]');
     if (!searchInput) return;
@@ -90,6 +93,7 @@ document.querySelectorAll('[data-catalog-filter-form]').forEach((form) => {
         if (!composing) submitSearch();
     });
 });
+// Busca proyectos compatibles y valida la selección antes de comparar.
 document.querySelectorAll('[data-comparison-form]').forEach((form) => {
     const pickers = {
         a: form.querySelector('[data-project-picker="a"]'),
@@ -259,6 +263,7 @@ document.querySelectorAll('[data-comparison-form]').forEach((form) => {
     });
 });
 
+// Busca estudiantes y tutores de la carrera elegida en el formulario.
 document.querySelectorAll('[data-project-career]').forEach((careerSelect) => {
     const form = careerSelect.closest('form');
     const academicPickers = form?.querySelectorAll('[data-academic-picker]') || [];
@@ -326,6 +331,7 @@ document.querySelectorAll('[data-project-career]').forEach((careerSelect) => {
                 q: input.value.trim(),
                 carrera_id: careerSelect.value,
             });
+            if (picker.dataset.projectId) params.set('proyecto_id', picker.dataset.projectId);
             results.hidden = false;
             results.textContent = 'Buscando…';
 

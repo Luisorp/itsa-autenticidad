@@ -1,4 +1,5 @@
 <?php
+// Conexiones de base de datos disponibles para el sistema.
 
 use Illuminate\Support\Str;
 use Pdo\Mysql;

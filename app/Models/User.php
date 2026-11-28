@@ -1,4 +1,5 @@
 <?php
+// Define las cuentas, sus roles y relaciones.
 
 namespace App\Models;
 
@@ -23,11 +24,7 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
+    // Protege la contraseña y convierte fechas/campos sensibles al tipo correcto.
     protected function casts(): array
     {
         return [
@@ -36,6 +33,7 @@ class User extends Authenticatable
         ];
     }
 
+    // Perfiles académicos y reportes asociados a esta cuenta.
     public function estudiante()
     {
         return $this->hasOne(Estudiante::class);
@@ -51,6 +49,7 @@ class User extends Authenticatable
         return $this->hasMany(Reporte::class, 'generado_por');
     }
 
+    // Atajos para aplicar permisos según el rol guardado en la cuenta.
     public function esAdministrador(): bool
     {
         return $this->rol === 'administrador';

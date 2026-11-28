@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Formulario para crear una cuenta y asignar su rol. --}}
     <x-slot name="header"><h2>Nuevo usuario</h2></x-slot>
 
     <div class="container py-4">

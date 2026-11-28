@@ -1,4 +1,5 @@
 <?php
+// Prueba unitaria básica de ejemplo.
 
 namespace Tests\Unit;
 

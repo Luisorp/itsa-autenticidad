@@ -1,4 +1,5 @@
 <?php
+// Define los datos y relaciones de un proyecto.
 
 namespace App\Models;
 
@@ -26,34 +27,37 @@ class ProyectoTitulacion extends Model
         'activo',
     ];
 
+    // Interpreta el estado activo como booleano.
     protected function casts(): array
     {
         return ['activo' => 'boolean'];
     }
 
+    // Convierte el código interno de modalidad en su nombre visible.
     public function getModalidadNombreAttribute(): string
     {
         return self::MODALIDADES[$this->modalidad] ?? 'Modalidad no definida';
     }
 
+    // Obtiene el período desde la carrera del estudiante.
     public function getPeriodoAcademicoNombreAttribute(): string
     {
         return $this->carrera?->periodicidad_nombre ?? 'No definida';
     }
 
-    /**
-     * The project's career is derived from its student; it is not stored twice.
-     */
+    // La carrera se deriva del estudiante y no se duplica en el proyecto.
     public function getCarreraAttribute(): ?Carrera
     {
         return $this->estudiante?->carrera;
     }
 
+    // Atajo para consultar el identificador de la carrera derivada.
     public function getCarreraIdAttribute(): ?int
     {
         return $this->estudiante?->carrera_id;
     }
 
+    // Relaciones del proyecto con sus participantes y archivos generados.
     public function estudiante()
     {
         return $this->belongsTo(Estudiante::class, 'estudiante_id');

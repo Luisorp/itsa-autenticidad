@@ -1,4 +1,5 @@
 <?php
+// Crea cuentas ficticias para pruebas y desarrollo.
 
 namespace Database\Factories;
 

@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Catálogo de proyectos, filtros y acciones. --}}
     <x-slot name="header"><h2>Proyectos de grado</h2></x-slot>
 
     <div class="container py-4 project-catalog">
@@ -16,6 +17,7 @@
             @endif
         </div>
 
+        {{-- Resumen rápido del estado de los proyectos visibles. --}}
         <div class="project-stats">
             <div class="project-stat"><i class="bi bi-folder2-open"></i><span><strong>{{ $estadisticas['activos'] }}</strong> Disponibles</span></div>
             <div class="project-stat"><i class="bi bi-hourglass-split"></i><span><strong>{{ $estadisticas['pendientes'] }}</strong> Por analizar</span></div>
@@ -28,6 +30,7 @@
             </a>
         </div>
 
+        {{-- Los filtros se envían por GET para conservarlos al cambiar de página. --}}
         <div class="card catalog-card"><div class="card-body">
             <form method="GET" action="{{ route('proyectos.index') }}" class="catalog-filters" data-catalog-filter-form>
                 <input type="hidden" name="vista" value="{{ $vista }}">
@@ -51,6 +54,7 @@
                 @endif
             </div>
 
+            {{-- Vista de escritorio: proyecto, análisis, archivo y acciones por rol. --}}
             <div class="project-table-wrapper"><table class="table project-table align-middle">
                 <thead><tr><th>Proyecto</th><th>Modalidad</th><th>Carrera</th><th>Gestión / periodicidad</th><th>Análisis</th><th>Documento</th><th class="text-end">Acciones</th></tr></thead>
                 <tbody>
@@ -96,6 +100,7 @@
                     @endforelse
                 </tbody>
             </table></div>
+            {{-- La misma información se presenta en tarjetas para pantallas pequeñas. --}}
             <div class="project-mobile-list">
                 @forelse($proyectos as $proyecto)
                     <article class="project-mobile-card {{ $proyecto->activo ? '' : 'inactive-record' }}">

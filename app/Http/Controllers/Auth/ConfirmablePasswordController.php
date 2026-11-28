@@ -1,4 +1,5 @@
 <?php
+// Confirma la contraseña para acciones protegidas.
 
 namespace App\Http\Controllers\Auth;
 
@@ -11,17 +12,13 @@ use Illuminate\View\View;
 
 class ConfirmablePasswordController extends Controller
 {
-    /**
-     * Show the confirm password view.
-     */
+    // Muestra el formulario para confirmar la contraseña actual.
     public function show(): View
     {
         return view('auth.confirm-password');
     }
 
-    /**
-     * Confirm the user's password.
-     */
+    // Comprueba la contraseña antes de permitir acciones protegidas.
     public function store(Request $request): RedirectResponse
     {
         if (! Auth::guard('web')->validate([

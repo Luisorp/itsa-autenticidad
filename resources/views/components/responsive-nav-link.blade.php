@@ -1,3 +1,4 @@
+{{-- Enlace de navegación para pantallas pequeñas. --}}
 @props(['active'])
 
 @php

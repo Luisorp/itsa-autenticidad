@@ -1,4 +1,5 @@
 <?php
+// Limita el acceso según el rol de la cuenta.
 
 namespace App\Http\Middleware;
 

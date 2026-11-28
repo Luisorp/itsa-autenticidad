@@ -1,4 +1,5 @@
 <?php
+// Gestiona proyectos, documentos, análisis y reportes.
 
 namespace App\Http\Controllers;
 
@@ -17,12 +18,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-// ruta de reportes
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class ProyectoTitulacionController extends Controller
 {
+    // Muestra el catálogo y aplica filtros según la cuenta activa.
     public function index(Request $request)
     {
         $carreras = Carrera::where('activo', true)->orderBy('nombre')->get();
@@ -100,6 +101,7 @@ class ProyectoTitulacionController extends Controller
         ));
     }
 
+    // Prepara los datos para registrar un proyecto.
     public function create(Request $request)
     {
         $carreras = Carrera::where('activo', true)->orderBy('nombre')->get();
@@ -113,6 +115,7 @@ class ProyectoTitulacionController extends Controller
         return view('proyectos.create', compact('carreras', 'estudianteSeleccionado', 'tutorSeleccionado', 'modalidades'));
     }
 
+    // Valida el proyecto, guarda el PDF y extrae su texto.
     public function store(Request $request, TextoPdfService $textoPdf)
     {
         $validated = $request->validate([
@@ -122,7 +125,7 @@ class ProyectoTitulacionController extends Controller
             'carrera_id' => ['required', Rule::exists('carreras', 'id')->where(fn ($q) => $q->where('activo', true))],
             'estudiante_id' => ['required', Rule::exists('estudiantes', 'id')->where(fn ($q) => $q
                 ->where('activo', true)
-                ->where('carrera_id', $request->integer('carrera_id')))],
+                ->where('carrera_id', $request->integer('carrera_id'))), Rule::unique('proyectos_titulacion', 'estudiante_id')],
             'tutor_id' => ['nullable', $this->reglaTutorParaCarrera($request->integer('carrera_id'))],
             'anio' => 'required|integer|min:2000|max:'.(date('Y') + 1),
             'documento' => 'required|file|mimes:pdf|max:30720',
@@ -158,6 +161,7 @@ class ProyectoTitulacionController extends Controller
         return redirect()->route('proyectos.index')->with('success', 'Proyecto registrado correctamente.');
     }
 
+    // Carga los datos actuales para editar el proyecto.
     public function edit(Request $request, ProyectoTitulacion $proyecto)
     {
         $carreraId = $proyecto->estudiante?->carrera_id;
@@ -172,16 +176,24 @@ class ProyectoTitulacionController extends Controller
         return view('proyectos.edit', compact('proyecto', 'carreras', 'estudianteSeleccionado', 'tutorSeleccionado', 'modalidades'));
     }
 
+    // Actualiza los datos y, si llega otro PDF, invalida resultados anteriores.
     public function update(Request $request, ProyectoTitulacion $proyecto, TextoPdfService $textoPdf)
     {
+        // Si conserva el estudiante actual, no lo bloquea por proyectos duplicados antiguos.
+        $reglasEstudiante = ['required', Rule::exists('estudiantes', 'id')->where(fn ($q) => $q
+            ->where('carrera_id', $request->integer('carrera_id'))
+            ->where(fn ($estado) => $estado->where('activo', true)->orWhere('id', $proyecto->estudiante_id)))];
+
+        if ((int) $request->input('estudiante_id') !== (int) $proyecto->estudiante_id) {
+            $reglasEstudiante[] = Rule::unique('proyectos_titulacion', 'estudiante_id')->ignore($proyecto->id);
+        }
+
         $validated = $request->validate([
             'titulo' => 'required|string|max:255',
             'resumen' => 'nullable|string',
             'modalidad' => ['required', Rule::in(array_keys(ProyectoTitulacion::MODALIDADES))],
             'carrera_id' => ['required', Rule::in([(string) $proyecto->estudiante?->carrera_id])],
-            'estudiante_id' => ['required', Rule::exists('estudiantes', 'id')->where(fn ($q) => $q
-                ->where('carrera_id', $request->integer('carrera_id'))
-                ->where(fn ($estado) => $estado->where('activo', true)->orWhere('id', $proyecto->estudiante_id)))],
+            'estudiante_id' => $reglasEstudiante,
             'tutor_id' => ['nullable', $this->reglaTutorParaCarrera($request->integer('carrera_id'), $proyecto)],
             'anio' => 'required|integer|min:2000|max:'.(date('Y') + 1),
             'documento' => 'nullable|file|mimes:pdf|max:30720',
@@ -238,6 +250,7 @@ class ProyectoTitulacionController extends Controller
         return redirect()->route('proyectos.index')->with('success', 'Proyecto y documento actualizados. Los análisis anteriores fueron invalidados y deben ejecutarse nuevamente.');
     }
 
+    // Cambia el estado del proyecto entre activo y archivado.
     public function toggleArchivado(ProyectoTitulacion $proyecto)
     {
         $proyecto->update(['activo' => ! $proyecto->activo]);
@@ -249,8 +262,7 @@ class ProyectoTitulacionController extends Controller
                 : 'Proyecto archivado. Sus documentos, análisis y reportes se conservaron.');
     }
 
-    // analizis-----------------
-
+    // Compara el proyecto contra proyectos activos de su carrera y modalidad.
     public function analizar(ProyectoTitulacion $proyecto, SeccionesDocumentoService $secciones)
     {
         if (! $proyecto->activo) {
@@ -307,6 +319,7 @@ class ProyectoTitulacionController extends Controller
         return redirect()->route('proyectos.resultados', $proyecto)->with('success', 'Análisis completado.');
     }
 
+    // Muestra y filtra las coincidencias guardadas para este proyecto.
     public function resultados(Request $request, ProyectoTitulacion $proyecto)
     {
         $this->autorizarConsulta($proyecto);
@@ -341,6 +354,7 @@ class ProyectoTitulacionController extends Controller
         return view('proyectos.resultados', compact('proyecto', 'documento', 'comparaciones', 'mostrarTodos', 'totalComparaciones'));
     }
 
+    // Entrega el PDF solo si la cuenta tiene permiso para consultar el proyecto.
     public function verDocumento(ProyectoTitulacion $proyecto)
     {
         $this->autorizarConsulta($proyecto);
@@ -357,7 +371,7 @@ class ProyectoTitulacionController extends Controller
         );
     }
 
-    // metodo reportes pdf
+    // Genera, guarda y descarga el reporte de similitud.
     public function reporte(ProyectoTitulacion $proyecto)
     {
         $this->autorizarConsulta($proyecto);
@@ -390,6 +404,7 @@ class ProyectoTitulacionController extends Controller
         return $pdf->download($nombreArchivo);
     }
 
+    // Limita el reporte a comparaciones hechas entre la misma modalidad.
     private function comparacionesDeLaMismaModalidad(Documento $documento, string $modalidad)
     {
         return Comparacion::query()->where(function ($query) use ($documento, $modalidad) {
@@ -403,6 +418,7 @@ class ProyectoTitulacionController extends Controller
         });
     }
 
+    // Los estudiantes solo pueden consultar proyectos asociados a su cuenta.
     private function autorizarConsulta(ProyectoTitulacion $proyecto): void
     {
         $proyecto->loadMissing('estudiante');
@@ -413,16 +429,20 @@ class ProyectoTitulacionController extends Controller
         );
     }
 
+    // Búsqueda dinámica para seleccionar estudiantes en formularios.
     public function buscarEstudiantes(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'q' => ['nullable', 'string', 'max:100'],
             'carrera_id' => ['required', 'integer', 'exists:carreras,id'],
+            'proyecto_id' => ['nullable', 'integer', 'exists:proyectos_titulacion,id'],
         ]);
         $termino = trim($validated['q'] ?? '');
 
         $estudiantes = Estudiante::where('activo', true)
             ->where('carrera_id', $validated['carrera_id'])
+            ->whereDoesntHave('proyectos', fn ($proyectos) => $proyectos
+                ->when($validated['proyecto_id'] ?? null, fn ($query, $proyectoId) => $query->where('id', '!=', $proyectoId)))
             ->when($termino !== '', fn ($query) => $query->where(function ($filtro) use ($termino) {
                 $filtro->where('nombre', 'like', "%{$termino}%")
                     ->orWhere('codigo', 'like', "%{$termino}%")
@@ -441,6 +461,7 @@ class ProyectoTitulacionController extends Controller
         return response()->json(['data' => $estudiantes]);
     }
 
+    // Busca tutores activos de la carrera seleccionada para el formulario.
     public function buscarDocentes(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -469,6 +490,7 @@ class ProyectoTitulacionController extends Controller
         return response()->json(['data' => $docentes]);
     }
 
+    // Limita la selección a docentes asociados con la carrera del proyecto.
     private function reglaTutorParaCarrera(int $carreraId, ?ProyectoTitulacion $proyecto = null): \Closure
     {
         return function (string $attribute, mixed $value, \Closure $fail) use ($carreraId, $proyecto) {

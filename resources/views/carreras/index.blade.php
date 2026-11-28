@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Listado y administración de carreras. --}}
     <x-slot name="header">
         <h2>Carreras</h2>
     </x-slot>

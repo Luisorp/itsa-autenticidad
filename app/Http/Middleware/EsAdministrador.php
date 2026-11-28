@@ -1,4 +1,5 @@
 <?php
+// Restringe las acciones al administrador.
 
 namespace App\Http\Middleware;
 

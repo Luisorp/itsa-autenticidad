@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Formulario para modificar una carrera. --}}
     <x-slot name="header">
         <h2>Editar carrera</h2>
     </x-slot>

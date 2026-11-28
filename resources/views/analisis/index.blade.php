@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Comparación de dos proyectos y sus coincidencias. --}}
     <x-slot name="header"><div class="page-title"><h2>Comparar proyectos</h2><span>Comparación interna de documentos</span></div></x-slot>
 
     <div class="container py-4">

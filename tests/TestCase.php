@@ -1,4 +1,5 @@
 <?php
+// Base común para preparar pruebas con Laravel.
 
 namespace Tests;
 

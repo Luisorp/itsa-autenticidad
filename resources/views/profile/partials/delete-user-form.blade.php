@@ -1,4 +1,5 @@
 <section class="space-y-6">
+{{-- Formulario para eliminar la cuenta. --}}
     <header>
         <h2 class="text-lg font-medium text-gray-900">
             {{ __('Delete Account') }}

@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{{-- Diseño del reporte y alcance del análisis. --}}
 <html>
 <head>
     <meta charset="utf-8">

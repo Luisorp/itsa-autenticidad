@@ -1,4 +1,5 @@
 <?php
+// Representa el resultado entre dos documentos.
 
 namespace App\Models;
 
@@ -19,6 +20,7 @@ class Comparacion extends Model
         'porcentaje_similitud' => 'decimal:2',
     ];
 
+    // Documentos comparados en este resultado de similitud.
     public function documentoA()
     {
         return $this->belongsTo(Documento::class, 'documento_a_id');

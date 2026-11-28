@@ -1,3 +1,4 @@
+{{-- Muestra avisos de autenticación. --}}
 @props(['status'])
 
 @if ($status)

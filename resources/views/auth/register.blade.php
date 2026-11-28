@@ -1,4 +1,5 @@
 <x-guest-layout>
+{{-- Formulario de registro de cuenta. --}}
     <form method="POST" action="{{ route('register') }}">
         @csrf
 

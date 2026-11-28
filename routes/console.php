@@ -1,4 +1,5 @@
 <?php
+// Comandos de consola del sistema.
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;

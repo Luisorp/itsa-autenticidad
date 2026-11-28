@@ -1,4 +1,5 @@
 <?php
+// Comprueba el cambio de contraseña.
 
 namespace Tests\Feature\Auth;
 

@@ -1,4 +1,5 @@
 <section aria-labelledby="profile-password-title">
+{{-- Formulario para cambiar la contraseña. --}}
     <header class="mb-4">
         <h3 id="profile-password-title" class="h5"><i class="bi bi-shield-lock me-2" aria-hidden="true"></i>Cambiar contraseña</h3>
         <p class="text-muted mb-0">Para proteger tu cuenta, confirma tu contraseña actual antes de cambiarla.</p>

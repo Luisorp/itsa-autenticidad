@@ -1,4 +1,5 @@
 <?php
+// Representa los datos académicos de un estudiante.
 
 namespace App\Models;
 
@@ -16,11 +17,13 @@ class Estudiante extends Model
         'activo',
     ];
 
+    // Interpreta el estado activo como booleano.
     protected function casts(): array
     {
         return ['activo' => 'boolean'];
     }
 
+    // Usa los datos académicos y recurre a la cuenta si están vacíos.
     public function getNombreAttribute(?string $value): string
     {
         return filled($value) ? $value : ($this->cuenta?->name ?? '');
@@ -31,6 +34,7 @@ class Estudiante extends Model
         return filled($value) ? $value : $this->cuenta?->email;
     }
 
+    // Relaciones académicas del estudiante y proyectos que tiene registrados.
     public function carrera()
     {
         return $this->belongsTo(Carrera::class);

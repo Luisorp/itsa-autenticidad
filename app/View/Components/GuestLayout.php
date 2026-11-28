@@ -1,4 +1,5 @@
 <?php
+// Prepara el diseño de las pantallas públicas.
 
 namespace App\View\Components;
 

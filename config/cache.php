@@ -1,4 +1,5 @@
 <?php
+// Configuración de la caché usada por Laravel.
 
 use Illuminate\Support\Str;
 

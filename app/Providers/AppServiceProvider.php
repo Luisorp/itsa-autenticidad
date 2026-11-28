@@ -1,4 +1,5 @@
 <?php
+// Configura servicios y ajustes generales de Laravel.
 
 namespace App\Providers;
 

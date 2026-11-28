@@ -1,4 +1,5 @@
 <?php
+// Comprueba la consulta y actualización del perfil.
 
 namespace Tests\Feature;
 

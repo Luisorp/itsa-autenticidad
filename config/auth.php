@@ -1,4 +1,5 @@
 <?php
+// Configuración de autenticación y modelo de cuenta.
 
 use App\Models\User;
 

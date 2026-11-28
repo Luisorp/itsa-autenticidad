@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Pantalla de datos de cuenta y contraseña. --}}
     <x-slot name="header">
         <div class="page-title"><h2>Mi perfil</h2><span>Administra tus datos de acceso y tu contraseña.</span></div>
     </x-slot>

@@ -1,4 +1,5 @@
 <?php
+// Valida los cambios del perfil.
 
 namespace App\Http\Requests;
 
@@ -9,6 +10,7 @@ use Illuminate\Validation\Rule;
 
 class ProfileUpdateRequest extends FormRequest
 {
+    // Traduce las validaciones del perfil a mensajes entendibles.
     public function messages(): array
     {
         return [
@@ -24,11 +26,7 @@ class ProfileUpdateRequest extends FormRequest
         ];
     }
 
-    /**
-     * Get the validation rules that apply to the request.
-     *
-     * @return array<string, ValidationRule|array<mixed>|string>
-     */
+    // Valida nombre y correo sin marcar como duplicado el correo propio.
     public function rules(): array
     {
         return [

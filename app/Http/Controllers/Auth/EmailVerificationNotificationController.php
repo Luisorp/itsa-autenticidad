@@ -1,4 +1,5 @@
 <?php
+// Envía nuevamente el enlace de verificación.
 
 namespace App\Http\Controllers\Auth;
 

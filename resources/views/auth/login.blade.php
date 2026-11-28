@@ -1,4 +1,5 @@
 <x-guest-layout>
+{{-- Formulario de inicio de sesión. --}}
     <div class="login-heading"><span>Acceso institucional</span><h1>Bienvenido de nuevo</h1><p>Ingresa tus datos para continuar.</p></div>
 
     @if (session('status'))

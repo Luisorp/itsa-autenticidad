@@ -1,3 +1,4 @@
+{{-- Muestra avisos de operación exitosa. --}}
 @props(['message'])
 
 <div class="alert alert-success alert-dismissible" role="status" data-success-notice>

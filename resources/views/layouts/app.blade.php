@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+{{-- Diseño común de las pantallas con sesión iniciada. --}}
 <html lang="es">
 <head>
     <meta charset="utf-8">

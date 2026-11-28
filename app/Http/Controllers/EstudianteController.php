@@ -1,4 +1,5 @@
 <?php
+// Registra, importa y administra estudiantes.
 
 namespace App\Http\Controllers;
 
@@ -12,6 +13,7 @@ use Illuminate\Validation\Rule;
 
 class EstudianteController extends Controller
 {
+    // Muestra estudiantes con búsqueda y filtro por carrera.
     public function index(Request $request)
     {
         $query = Estudiante::with(['carrera', 'cuenta'])
@@ -36,6 +38,7 @@ class EstudianteController extends Controller
         return view('estudiantes.index', compact('estudiantes', 'carreras'));
     }
 
+    // Prepara carreras y cuentas disponibles para vincular.
     public function create()
     {
         $carreras = Carrera::where('activo', true)->orderBy('nombre')->get();
@@ -44,6 +47,7 @@ class EstudianteController extends Controller
         return view('estudiantes.create', compact('carreras', 'cuentas'));
     }
 
+    // Valida y guarda un nuevo registro académico.
     public function store(Request $request)
     {
         $datos = $this->validar($request);
@@ -52,6 +56,7 @@ class EstudianteController extends Controller
         return redirect()->route('estudiantes.index')->with('success', 'Estudiante registrado correctamente.');
     }
 
+    // Carga los datos actuales para editar al estudiante.
     public function edit(Estudiante $estudiante)
     {
         $carreras = Carrera::where(fn ($q) => $q->where('activo', true)->orWhere('id', $estudiante->carrera_id))
@@ -63,6 +68,7 @@ class EstudianteController extends Controller
         return view('estudiantes.edit', compact('estudiante', 'carreras', 'cuentas'));
     }
 
+    // Actualiza la ficha y protege la carrera si ya tiene proyectos.
     public function update(Request $request, Estudiante $estudiante)
     {
         $datos = $this->validar($request, $estudiante);
@@ -78,6 +84,7 @@ class EstudianteController extends Controller
         return redirect()->route('estudiantes.index')->with('success', 'Estudiante actualizado correctamente.');
     }
 
+    // Activa o desactiva al estudiante sin borrar su historial.
     public function toggleActivo(Estudiante $estudiante)
     {
         $estudiante->update(['activo' => ! $estudiante->activo]);
@@ -85,6 +92,7 @@ class EstudianteController extends Controller
         return back()->with('success', $estudiante->activo ? 'Estudiante activado.' : 'Estudiante desactivado.');
     }
 
+    // Lee un CSV completo, valida sus filas y solo guarda si no hay errores.
     public function importar(Request $request)
     {
         $request->validate(['archivo' => ['required', 'file', 'mimes:csv,txt', 'max:5120']]);
@@ -214,6 +222,7 @@ class EstudianteController extends Controller
         return back()->with('success', count($filas).' estudiantes importados o actualizados correctamente.');
     }
 
+    // Descarga una plantilla CSV con las columnas esperadas.
     public function plantilla()
     {
         $contenido = "codigo,nombre,email,carrera,gestion\nEST-001,Nombre completo,correo@ejemplo.com,SIS,".date('Y')."\n";
@@ -224,6 +233,7 @@ class EstudianteController extends Controller
         ]);
     }
 
+    // Reglas comunes para crear o actualizar una ficha académica.
     private function validar(Request $request, ?Estudiante $estudiante = null): array
     {
         return $request->validate([
@@ -294,6 +304,7 @@ class EstudianteController extends Controller
         ]);
     }
 
+    // Unifica encabezados CSV para aceptar variaciones de escritura.
     private function normalizarEncabezado(string $encabezado): string
     {
         return Str::of($encabezado)->trim()->lower()->ascii()->replace([' ', '-'], '_')->toString();

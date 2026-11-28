@@ -1,4 +1,5 @@
 <?php
+// Registra una cuenta con el rol permitido.
 
 namespace App\Http\Controllers\Auth;
 

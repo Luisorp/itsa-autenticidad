@@ -1,4 +1,5 @@
 <x-app-layout>
+{{-- Listado y administración de estudiantes. --}}
     <x-slot name="header"><div class="page-title"><h2>Estudiantes</h2></div></x-slot>
 
     <div class="container py-4">

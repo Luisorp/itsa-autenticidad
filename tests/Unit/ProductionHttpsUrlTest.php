@@ -1,4 +1,5 @@
 <?php
+// Comprueba que las direcciones de producción usen HTTPS.
 
 namespace Tests\Unit;
 
