@@ -128,7 +128,7 @@ class ProyectoTitulacionController extends Controller
                 ->where('carrera_id', $request->integer('carrera_id'))), Rule::unique('proyectos_titulacion', 'estudiante_id')],
             'tutor_id' => ['nullable', $this->reglaTutorParaCarrera($request->integer('carrera_id'))],
             'anio' => 'required|integer|min:2000|max:'.(date('Y') + 1),
-            'documento' => 'required|file|mimes:pdf|max:30720',
+            'documento' => 'required|file|mimes:pdf|max:51200',
         ]);
 
         DB::transaction(function () use ($validated, $request, $textoPdf) {
@@ -196,7 +196,7 @@ class ProyectoTitulacionController extends Controller
             'estudiante_id' => $reglasEstudiante,
             'tutor_id' => ['nullable', $this->reglaTutorParaCarrera($request->integer('carrera_id'), $proyecto)],
             'anio' => 'required|integer|min:2000|max:'.(date('Y') + 1),
-            'documento' => 'nullable|file|mimes:pdf|max:30720',
+            'documento' => 'nullable|file|mimes:pdf|max:51200',
         ]);
 
         $archivo = $request->file('documento');
