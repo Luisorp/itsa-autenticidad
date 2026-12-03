@@ -49,6 +49,27 @@ class AcademicRecordsTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_student_list_can_be_filtered_by_entry_year_and_career(): void
+    {
+        $sistemas = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $contabilidad = Carrera::create(['nombre' => 'Contabilidad', 'codigo' => 'CON', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+        Estudiante::create(['codigo' => 'EST-2025-SIS', 'nombre' => 'Ana Gestión 2025', 'carrera_id' => $sistemas->id, 'gestion_ingreso' => 2025]);
+        Estudiante::create(['codigo' => 'EST-2026-SIS', 'nombre' => 'Luis Gestión 2026', 'carrera_id' => $sistemas->id, 'gestion_ingreso' => 2026]);
+        Estudiante::create(['codigo' => 'EST-2025-CON', 'nombre' => 'María Otra Carrera', 'carrera_id' => $contabilidad->id, 'gestion_ingreso' => 2025]);
+
+        $this->actingAs($gestor)
+            ->get(route('estudiantes.index', ['carrera_id' => $sistemas->id, 'gestion_ingreso' => 2025]))
+            ->assertOk()
+            ->assertSee('Ana Gestión 2025')
+            ->assertDontSee('Luis Gestión 2026')
+            ->assertDontSee('María Otra Carrera');
+
+        $this->get(route('estudiantes.index', ['gestion_ingreso' => 1999]))
+            ->assertRedirect()
+            ->assertSessionHasErrors('gestion_ingreso');
+    }
+
     public function test_teacher_requires_a_career_and_shows_the_message_in_spanish(): void
     {
         $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);

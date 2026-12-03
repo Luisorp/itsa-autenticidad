@@ -4,10 +4,12 @@
 namespace Tests\Feature;
 
 use App\Models\Carrera;
+use App\Models\Comparacion;
 use App\Models\Docente;
 use App\Models\Documento;
 use App\Models\Estudiante;
 use App\Models\ProyectoTitulacion;
+use App\Models\Reporte;
 use App\Models\User;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -74,6 +76,230 @@ class PresentationReadinessTest extends TestCase
         }
     }
 
+    #[TestDox('Filtra el historial de reportes por proyecto y datos académicos para gestión')]
+    public function test_reports_can_be_filtered_without_exposing_other_projects_to_students(): void
+    {
+        $e = $this->escenario();
+        Reporte::create([
+            'proyecto_id' => $e['proyecto']->id,
+            'generado_por' => $e['admin']->id,
+            'ruta_pdf' => 'reportes/prueba.pdf',
+        ]);
+
+        $filtros = [
+            'buscar' => 'presentación',
+            'carrera_id' => $e['carrera']->id,
+            'modalidad' => 'proyecto_grado',
+            'fecha_desde' => now()->toDateString(),
+            'fecha_hasta' => now()->toDateString(),
+        ];
+
+        $this->actingAs($e['gestor'])
+            ->get(route('reportes.index', $filtros))
+            ->assertOk()
+            ->assertSee('Proyecto de presentación')
+            ->assertSee('Sistemas')
+            ->assertSee('Proyecto de grado');
+
+        $this->actingAs($e['usuario'])
+            ->get(route('reportes.index', $filtros))
+            ->assertOk()
+            ->assertDontSee('Historial institucional de reportes')
+            ->assertSee('Proyecto de presentación');
+    }
+
+    #[TestDox('Resume en el informe agrupado la mayor coincidencia guardada por proyecto')]
+    public function test_grouped_report_filters_projects_and_uses_the_highest_saved_match(): void
+    {
+        $e = $this->escenario();
+        $e['proyecto']->update(['estado' => 'analizado']);
+
+        $crearProyecto = function (string $titulo, Carrera $carrera, int $anio, string $modalidad = 'proyecto_grado') {
+            $estudiante = Estudiante::create([
+                'codigo' => 'AGR-'.strtoupper(substr(sha1($titulo), 0, 10)),
+                'nombre' => 'Estudiante '.$titulo,
+                'carrera_id' => $carrera->id,
+            ]);
+            $proyecto = ProyectoTitulacion::create([
+                'titulo' => $titulo,
+                'modalidad' => $modalidad,
+                'estudiante_id' => $estudiante->id,
+                'anio' => $anio,
+                'estado' => 'analizado',
+            ]);
+            $documento = Documento::create([
+                'proyecto_id' => $proyecto->id,
+                'nombre_archivo' => 'agrupado-'.substr(sha1($titulo), 0, 10).'.pdf',
+                'ruta_archivo' => 'documentos/agrupado-'.substr(sha1($titulo), 0, 10).'.pdf',
+                'contenido_extraido' => 'Texto de prueba para el informe agrupado.',
+            ]);
+
+            return compact('proyecto', 'documento');
+        };
+
+        $otroMismoAnio = $crearProyecto('Proyecto mismo año', $e['carrera'], 2026);
+        $otroAnio = $crearProyecto('Proyecto de otra gestión', $e['carrera'], 2025);
+        $otraModalidad = $crearProyecto('Proyecto de otra modalidad', $e['carrera'], 2026, 'trabajo_dirigido_externo');
+
+        foreach ([
+            [$e['proyecto']->documento, $otroMismoAnio['documento'], 32.0],
+            [$e['proyecto']->documento, $otroAnio['documento'], 88.8],
+            [$e['proyecto']->documento, $otraModalidad['documento'], 99.0],
+        ] as [$documentoA, $documentoB, $porcentaje]) {
+            Comparacion::create([
+                'documento_a_id' => $documentoA->id,
+                'documento_b_id' => $documentoB->id,
+                'porcentaje_similitud' => $porcentaje,
+                'algoritmo_usado' => 'prueba',
+            ]);
+        }
+
+        $this->actingAs($e['admin'])
+            ->get(route('reportes.agrupado', [
+                'carrera_id' => $e['carrera']->id,
+                'modalidad' => 'proyecto_grado',
+                'anio' => 2026,
+            ]))
+            ->assertOk()
+            ->assertSee('88.80%')
+            ->assertSee('Proyecto de otra gestión')
+            ->assertSee('32.00%')
+            ->assertDontSee('Proyecto de otra modalidad');
+
+        $this->actingAs($e['usuario'])
+            ->get(route('reportes.agrupado', [
+                'carrera_id' => $e['carrera']->id,
+                'modalidad' => 'proyecto_grado',
+            ]))
+            ->assertForbidden();
+    }
+
+    #[TestDox('Permite incluir todas las modalidades sin mezclar sus comparaciones')]
+    public function test_grouped_report_can_include_all_modalities_without_cross_modal_matches(): void
+    {
+        $e = $this->escenario();
+        $e['proyecto']->update(['estado' => 'analizado']);
+        $estudiante = Estudiante::create([
+            'codigo' => 'AGR-OTRA-MODALIDAD',
+            'nombre' => 'Estudiante de otra modalidad',
+            'carrera_id' => $e['carrera']->id,
+        ]);
+        $proyecto = ProyectoTitulacion::create([
+            'titulo' => 'Proyecto sociocomunitario de prueba',
+            'modalidad' => 'sociocomunitario_productivo',
+            'estudiante_id' => $estudiante->id,
+            'anio' => 2026,
+            'estado' => 'analizado',
+        ]);
+        $documento = Documento::create([
+            'proyecto_id' => $proyecto->id,
+            'nombre_archivo' => 'otra-modalidad.pdf',
+            'ruta_archivo' => 'documentos/otra-modalidad.pdf',
+            'contenido_extraido' => 'Texto de prueba de otra modalidad.',
+        ]);
+        Comparacion::create([
+            'documento_a_id' => $e['proyecto']->documento->id,
+            'documento_b_id' => $documento->id,
+            'porcentaje_similitud' => 95,
+            'algoritmo_usado' => 'prueba',
+        ]);
+
+        $this->actingAs($e['admin'])
+            ->get(route('reportes.agrupado', ['carrera_id' => $e['carrera']->id]))
+            ->assertOk()
+            ->assertSee('Todas las modalidades')
+            ->assertSee('Proyecto de grado')
+            ->assertSee('Proyecto sociocomunitario de prueba')
+            ->assertSee('Proyecto sociocomunitario productivo')
+            ->assertSee('Sin resultados');
+    }
+
+    #[TestDox('Valida que la gestión del informe esté entre 2000 y el próximo año')]
+    public function test_grouped_report_validates_year_bounds(): void
+    {
+        $e = $this->escenario();
+        $this->actingAs($e['admin']);
+        $filtros = [
+            'carrera_id' => $e['carrera']->id,
+            'modalidad' => 'proyecto_grado',
+        ];
+
+        $this->get(route('reportes.agrupado', $filtros + ['anio' => 1999]))
+            ->assertRedirect()
+            ->assertSessionHasErrors('anio');
+
+        $this->get(route('reportes.agrupado', $filtros + ['anio' => now()->year + 2]))
+            ->assertRedirect()
+            ->assertSessionHasErrors('anio');
+
+        $this->get(route('reportes.agrupado', $filtros + ['anio' => now()->year + 1]))
+            ->assertOk();
+    }
+
+    #[TestDox('Descarga el informe agrupado como PDF sin guardar un reporte individual')]
+    public function test_grouped_report_pdf_download_does_not_create_report_records(): void
+    {
+        $e = $this->escenario();
+        $e['proyecto']->update(['estado' => 'analizado']);
+        $reportesAntes = Reporte::count();
+
+        $this->actingAs($e['gestor'])
+            ->get(route('reportes.agrupado.pdf', [
+                'carrera_id' => $e['carrera']->id,
+                'modalidad' => 'proyecto_grado',
+            ]))
+            ->assertOk()
+            ->assertHeader('content-type', 'application/pdf');
+
+        $this->assertSame($reportesAntes, Reporte::count());
+    }
+
+    #[TestDox('Abre la comparación directa con los dos proyectos de una fila ya seleccionados')]
+    public function test_comparison_result_link_prefills_both_projects(): void
+    {
+        $e = $this->escenario();
+        $estudianteB = Estudiante::create([
+            'codigo' => 'EST-COMPARACION-DIRECTA',
+            'nombre' => 'Estudiante para comparación',
+            'carrera_id' => $e['carrera']->id,
+        ]);
+        $proyectoB = ProyectoTitulacion::create([
+            'titulo' => 'Proyecto comparado de prueba',
+            'modalidad' => $e['proyecto']->modalidad,
+            'estudiante_id' => $estudianteB->id,
+            'anio' => 2026,
+        ]);
+        $documentoB = Documento::create([
+            'proyecto_id' => $proyectoB->id,
+            'nombre_archivo' => 'comparado.pdf',
+            'ruta_archivo' => 'documentos/comparado.pdf',
+            'contenido_extraido' => 'INTRODUCCIÓN '.str_repeat('Texto de prueba para comparar proyectos académicos. ', 20),
+        ]);
+        $documentoA = $e['proyecto']->documento;
+        Comparacion::create([
+            'documento_a_id' => $documentoA->id,
+            'documento_b_id' => $documentoB->id,
+            'porcentaje_similitud' => 12.5,
+            'algoritmo_usado' => 'prueba',
+        ]);
+
+        $urlComparacion = route('analisis.index', [
+            'proyecto_a' => $e['proyecto']->id,
+            'proyecto_b' => $proyectoB->id,
+        ]);
+
+        $this->actingAs($e['admin'])
+            ->get(route('proyectos.resultados', $e['proyecto']))
+            ->assertOk()
+            ->assertSee('Ver comparación')
+            ->assertSee($urlComparacion);
+
+        $this->get($urlComparacion)
+            ->assertOk()
+            ->assertSee('data-selected-id="'.$e['proyecto']->id.'"', false)
+            ->assertSee('data-selected-id="'.$proyectoB->id.'"', false);
+    }
+
     #[TestDox('Genera, descarga y restaura una copia de seguridad')]
     public function test_backup_download_and_restore_in_a_separate_sqlite_database(): void
     {
@@ -123,6 +349,57 @@ class PresentationReadinessTest extends TestCase
         }
         $this->assertNotSame($e['proyecto']->reporte()->firstOrFail()->ruta_pdf, $nuevo->reporte()->firstOrFail()->ruta_pdf);
         foreach ([$e['proyecto'], $nuevo] as $proyecto) { Storage::disk('public')->assertExists($proyecto->reporte()->firstOrFail()->ruta_pdf); }
+    }
+
+    #[TestDox('El PDF incluye solo las cinco comparaciones con mayor porcentaje')]
+    public function test_project_pdf_limits_results_to_the_top_five(): void
+    {
+        $e = $this->escenario();
+        $documentoA = $e['proyecto']->documento;
+
+        foreach (range(1, 6) as $numero) {
+            $estudiante = Estudiante::create([
+                'codigo' => 'EST-TOP-'.$numero,
+                'nombre' => 'Estudiante '.$numero,
+                'carrera_id' => $e['carrera']->id,
+            ]);
+            $proyecto = ProyectoTitulacion::create([
+                'titulo' => 'Proyecto '.$numero,
+                'modalidad' => $e['proyecto']->modalidad,
+                'estudiante_id' => $estudiante->id,
+                'anio' => 2026,
+            ]);
+            $documentoB = Documento::create([
+                'proyecto_id' => $proyecto->id,
+                'nombre_archivo' => 'proyecto-'.$numero.'.pdf',
+                'ruta_archivo' => 'documentos/proyecto-'.$numero.'.pdf',
+                'contenido_extraido' => 'Contenido de prueba '.$numero,
+            ]);
+            Comparacion::create([
+                'documento_a_id' => $documentoA->id,
+                'documento_b_id' => $documentoB->id,
+                'porcentaje_similitud' => $numero * 10,
+                'algoritmo_usado' => 'prueba',
+            ]);
+        }
+
+        $datosVista = null;
+        $pdf = \Mockery::mock(\Barryvdh\DomPDF\PDF::class);
+        $pdf->shouldReceive('output')->once()->andReturn('%PDF-prueba');
+        $pdf->shouldReceive('download')->once()->andReturn(response('%PDF-prueba', 200, ['Content-Type' => 'application/pdf']));
+        Pdf::shouldReceive('loadView')
+            ->once()
+            ->with('reportes.pdf', \Mockery::on(function ($datos) use (&$datosVista) {
+                $datosVista = $datos;
+                return true;
+            }))
+            ->andReturn($pdf);
+
+        $this->actingAs($e['admin'])->get(route('proyectos.reporte', $e['proyecto']))->assertOk();
+
+        $this->assertSame(6, $datosVista['totalComparaciones']);
+        $this->assertCount(5, $datosVista['comparaciones']);
+        $this->assertSame([60.0, 50.0, 40.0, 30.0, 20.0], $datosVista['comparaciones']->pluck('porcentaje_similitud')->map(fn ($valor) => (float) $valor)->all());
     }
 
     #[TestDox('Administra cuentas y carreras conservando los proyectos relacionados')]

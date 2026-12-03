@@ -384,12 +384,13 @@ class ProyectoTitulacionController extends Controller
 
         $proyecto->load(['estudiante.carrera', 'estudiante.cuenta', 'tutor.cuenta']);
 
-        $comparaciones = $this->comparacionesDeLaMismaModalidad($documento, $proyecto->modalidad)
+        $consultaComparaciones = $this->comparacionesDeLaMismaModalidad($documento, $proyecto->modalidad)
             ->with(['documentoA.proyecto.estudiante.cuenta', 'documentoB.proyecto.estudiante.cuenta'])
-            ->orderByDesc('porcentaje_similitud')
-            ->get();
+            ->orderByDesc('porcentaje_similitud');
+        $totalComparaciones = (clone $consultaComparaciones)->count();
+        $comparaciones = $consultaComparaciones->limit(5)->get();
 
-        $pdf = Pdf::loadView('reportes.pdf', compact('proyecto', 'documento', 'comparaciones'));
+        $pdf = Pdf::loadView('reportes.pdf', compact('proyecto', 'documento', 'comparaciones', 'totalComparaciones'));
 
         $nombreArchivo = 'reporte_'.$proyecto->id.'_'.Str::limit(Str::slug($proyecto->titulo), 120, '').'.pdf';
         $ruta = 'reportes/'.$nombreArchivo;

@@ -35,7 +35,12 @@
         <tr><td><strong>Generado por:</strong></td><td>{{ auth()->user()->name }}</td></tr>
     </table>
 
-    <h2>Resultados de comparación</h2>
+    <h2>Resultados de comparación: hasta 5 más altos</h2>
+    @if($totalComparaciones > $comparaciones->count())
+        <p>Se encontraron {{ $totalComparaciones }} proyectos comparados. Este reporte muestra los cinco con mayor porcentaje de similitud.</p>
+    @else
+        <p>Se muestran los {{ $comparaciones->count() }} resultados disponibles, ordenados de mayor a menor similitud.</p>
+    @endif
 
     @if($comparaciones->contains(fn ($comparacion) => $comparacion->algoritmo_usado !== \App\Services\SeccionesDocumentoService::ALGORITMO))
         <p><strong>Resultados anteriores:</strong> hay comparaciones calculadas con otro alcance. Vuelve a analizar el proyecto y genera un nuevo reporte para excluir portada, tutor y marco teórico o capítulo II.</p>

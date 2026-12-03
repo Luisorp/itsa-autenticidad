@@ -13,9 +13,15 @@ use Illuminate\Validation\Rule;
 
 class EstudianteController extends Controller
 {
-    // Muestra estudiantes con búsqueda y filtro por carrera.
+    // Muestra estudiantes con búsqueda y filtros por carrera y gestión de ingreso.
     public function index(Request $request)
     {
+        $request->validate([
+            'buscar' => ['nullable', 'string', 'max:100'],
+            'carrera_id' => ['nullable', 'integer', 'exists:carreras,id'],
+            'gestion_ingreso' => ['nullable', 'integer', 'min:2000', 'max:'.(now()->year + 1)],
+        ]);
+
         $query = Estudiante::with(['carrera', 'cuenta'])
             ->orderByRaw('COALESCE(estudiantes.nombre, (SELECT name FROM users WHERE users.id = estudiantes.user_id))');
 
@@ -32,10 +38,15 @@ class EstudianteController extends Controller
             $query->where('carrera_id', $request->integer('carrera_id'));
         }
 
+        if ($request->filled('gestion_ingreso')) {
+            $query->where('gestion_ingreso', $request->integer('gestion_ingreso'));
+        }
+
         $estudiantes = $query->paginate(15)->withQueryString();
         $carreras = Carrera::where('activo', true)->orderBy('nombre')->get();
+        $gestiones = Estudiante::query()->whereNotNull('gestion_ingreso')->distinct()->orderByDesc('gestion_ingreso')->pluck('gestion_ingreso');
 
-        return view('estudiantes.index', compact('estudiantes', 'carreras'));
+        return view('estudiantes.index', compact('estudiantes', 'carreras', 'gestiones'));
     }
 
     // Prepara carreras y cuentas disponibles para vincular.

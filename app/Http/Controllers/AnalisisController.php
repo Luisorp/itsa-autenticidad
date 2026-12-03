@@ -18,7 +18,7 @@ class AnalisisController extends Controller
     public function index(Request $request)
     {
         $proyectoA = $this->proyectoSeleccionable($request->old('proyecto_a', $request->input('proyecto_a')));
-        $proyectoB = $this->proyectoSeleccionable($request->old('proyecto_b'));
+        $proyectoB = $this->proyectoSeleccionable($request->old('proyecto_b', $request->input('proyecto_b')));
 
         return view('analisis.index', compact('proyectoA', 'proyectoB'));
     }

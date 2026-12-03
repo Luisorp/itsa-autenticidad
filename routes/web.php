@@ -6,6 +6,7 @@ use App\Http\Controllers\CarreraController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocenteController;
 use App\Http\Controllers\EstudianteController;
+use App\Http\Controllers\InformeAgrupadoController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProyectoTitulacionController;
 use App\Http\Controllers\ReporteController;
@@ -22,6 +23,8 @@ Route::get('/dashboard', [DashboardController::class, 'index'])->middleware(['au
 // Listado de reportes: cada cuenta solo puede abrir los que le corresponden.
 Route::get('/reportes', [ReporteController::class, 'index'])->middleware('auth')->name('reportes.index');
 Route::get('/reportes/{reporte}/archivo', [ReporteController::class, 'verArchivo'])->middleware('auth')->name('reportes.archivo');
+Route::get('/reportes/agrupado', [InformeAgrupadoController::class, 'index'])->middleware(['auth', 'rol:administrador,gestor'])->name('reportes.agrupado');
+Route::get('/reportes/agrupado/pdf', [InformeAgrupadoController::class, 'descargar'])->middleware(['auth', 'rol:administrador,gestor'])->name('reportes.agrupado.pdf');
 
 // Perfil, catálogo de proyectos y registros académicos.
 Route::middleware('auth')->group(function () {

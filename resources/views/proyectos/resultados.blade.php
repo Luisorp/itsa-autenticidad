@@ -44,6 +44,9 @@
                     <th scope="col" role="columnheader">Modalidad</th>
                     <th scope="col" role="columnheader">Estudiante</th>
                     <th scope="col" role="columnheader">% Similitud</th>
+                    @if(in_array(auth()->user()->rol, ['administrador', 'gestor']))
+                        <th scope="col" role="columnheader">Acción</th>
+                    @endif
                 </tr>
             </thead>
             <tbody role="rowgroup">
@@ -58,9 +61,16 @@
                         <td role="cell" data-label="Modalidad"><span class="modality-badge">{{ $otro->proyecto->modalidad_nombre }}</span></td>
                         <td role="cell" data-label="Estudiante">{{ $otro->proyecto->estudiante->nombre }}</td>
                         <td role="cell" data-label="% Similitud"><span class="badge {{ $clase }}">{{ $porcentaje }}%</span></td>
+                        @if(in_array(auth()->user()->rol, ['administrador', 'gestor']))
+                            <td role="cell" data-label="Acción">
+                                <a class="btn btn-sm btn-outline-primary" href="{{ route('analisis.index', ['proyecto_a' => $proyecto->id, 'proyecto_b' => $otro->proyecto->id]) }}" title="Comparar estos dos proyectos">
+                                    <i class="bi bi-intersect me-1"></i> Ver comparación
+                                </a>
+                            </td>
+                        @endif
                     </tr>
                 @empty
-                    <tr role="row"><td role="cell" colspan="4" class="text-center">No hay otros documentos con los cuales comparar todavía.</td></tr>
+                    <tr role="row"><td role="cell" colspan="{{ in_array(auth()->user()->rol, ['administrador', 'gestor']) ? 5 : 4 }}" class="text-center">No hay otros documentos con los cuales comparar todavía.</td></tr>
                 @endforelse
             </tbody>
         </table>

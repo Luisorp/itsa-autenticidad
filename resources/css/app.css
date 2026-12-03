@@ -233,6 +233,7 @@ a { text-underline-offset: .18em; }
 .catalog-tab.active span { color: #23689f; background: #dfeefa; }
 .catalog-card { border-top-left-radius: .65rem; }
 .catalog-filters { display: grid; grid-template-columns: minmax(220px,1.6fr) repeat(5,minmax(120px,1fr)) auto; align-items: end; gap: .65rem; padding-bottom: 1rem; border-bottom: 1px solid #e4ebf2; }
+.catalog-filters.report-filters { grid-template-columns: minmax(220px,1.6fr) repeat(4,minmax(120px,1fr)) auto; }
 .catalog-filters .form-label { font-size: .875rem; }
 .catalog-filters .form-select, .catalog-filters .form-control, .catalog-filters .input-group-text { min-height: 2.75rem; font-size: 1rem; }
 .catalog-filters .input-group-text { border-color: #cedae7; color: #71869a; background: #f4f7fa; }
@@ -380,6 +381,7 @@ a { text-underline-offset: .18em; }
 .institutional-login-security::before, .institutional-login-security::after { content: ''; flex: 1; height: 1px; background: #ced5d3; }
 .institutional-login-copyright { position: absolute; right: 8%; bottom: 4.5%; color: #777e80; }
 @media (max-width: 991.98px) {
+    .catalog-filters.report-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
     .institutional-login { grid-template-columns: 46% 54%; }
     .institutional-login-panel { padding-inline: 1.5rem; }
 }
@@ -494,6 +496,7 @@ a { text-underline-offset: .18em; }
     .match-link i { transform: rotate(90deg); }
 }
 @media (max-width: 575.98px) {
+    .catalog-filters.report-filters { grid-template-columns: 1fr; }
     .external-result { grid-template-columns: 1fr; }
     .external-score { padding: .65rem; border-right: 0; border-bottom: 1px solid #deebe3; }
     .external-results-heading { align-items: flex-start; flex-direction: column; }

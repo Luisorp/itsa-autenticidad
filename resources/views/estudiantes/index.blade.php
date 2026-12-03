@@ -25,9 +25,10 @@
         </div>
 
         <form method="GET" class="row g-2 mb-3">
-            <div class="col-md-6"><input type="search" name="buscar" value="{{ request('buscar') }}" class="form-control" placeholder="Buscar por nombre, código o correo"></div>
-            <div class="col-md-4"><select name="carrera_id" class="form-select"><option value="">Todas las carreras</option>@foreach($carreras as $carrera)<option value="{{ $carrera->id }}" @selected(request('carrera_id') == $carrera->id)>{{ $carrera->nombre }}</option>@endforeach</select></div>
-            <div class="col-md-2 d-flex gap-2"><button class="btn btn-primary" type="submit">Filtrar</button><a href="{{ route('estudiantes.index') }}" class="btn btn-outline-secondary">Limpiar</a></div>
+            <div class="col-md-4"><input type="search" name="buscar" value="{{ request('buscar') }}" class="form-control" placeholder="Buscar por nombre, código o correo"></div>
+            <div class="col-md-3"><select name="carrera_id" class="form-select"><option value="">Todas las carreras</option>@foreach($carreras as $carrera)<option value="{{ $carrera->id }}" @selected(request('carrera_id') == $carrera->id)>{{ $carrera->nombre }}</option>@endforeach</select></div>
+            <div class="col-md-2"><select name="gestion_ingreso" class="form-select" aria-label="Filtrar por gestión de ingreso"><option value="">Todas las gestiones</option>@foreach($gestiones as $gestion)<option value="{{ $gestion }}" @selected((string) request('gestion_ingreso') === (string) $gestion)>{{ $gestion }}</option>@endforeach</select></div>
+            <div class="col-md-3 d-flex gap-2"><button class="btn btn-primary" type="submit">Filtrar</button><a href="{{ route('estudiantes.index') }}" class="btn btn-outline-secondary">Limpiar</a></div>
         </form>
 
         <div class="table-responsive">
