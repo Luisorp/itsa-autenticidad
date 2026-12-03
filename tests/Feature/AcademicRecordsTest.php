@@ -49,6 +49,43 @@ class AcademicRecordsTest extends TestCase
         $this->assertDatabaseCount('users', 1);
     }
 
+    public function test_student_and_teacher_names_reject_digits_and_names_over_255_characters(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+
+        $this->actingAs($gestor)->post(route('estudiantes.store'), [
+            'codigo' => 'EST-NOMBRE-1', 'nombre' => 'Ana 2 Pérez', 'carrera_id' => $carrera->id,
+        ])->assertSessionHasErrors('nombre');
+
+        $this->post(route('estudiantes.store'), [
+            'codigo' => 'EST-NOMBRE-2', 'nombre' => str_repeat('A', 256), 'carrera_id' => $carrera->id,
+        ])->assertSessionHasErrors('nombre');
+
+        $this->post(route('docentes.store'), [
+            'codigo' => 'DOC-NOMBRE-1', 'nombre' => 'Carlos 5 Flores', 'carrera_ids' => [$carrera->id],
+        ])->assertSessionHasErrors('nombre');
+
+        $this->post(route('docentes.store'), [
+            'codigo' => 'DOC-NOMBRE-2', 'nombre' => str_repeat('B', 256), 'carrera_ids' => [$carrera->id],
+        ])->assertSessionHasErrors('nombre');
+
+        $this->assertDatabaseCount('estudiantes', 0);
+        $this->assertDatabaseCount('docentes', 0);
+    }
+
+    public function test_student_name_rule_accepts_accents_hyphens_and_apostrophes(): void
+    {
+        $carrera = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+
+        $this->actingAs($gestor)->post(route('estudiantes.store'), [
+            'codigo' => 'EST-NOMBRE-VALIDO', 'nombre' => "Ana D'Angelo-Quispe", 'carrera_id' => $carrera->id,
+        ])->assertRedirect(route('estudiantes.index'))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseHas('estudiantes', ['codigo' => 'EST-NOMBRE-VALIDO', 'nombre' => "Ana D'Angelo-Quispe"]);
+    }
+
     public function test_student_list_can_be_filtered_by_entry_year_and_career(): void
     {
         $sistemas = Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
@@ -112,6 +149,24 @@ class AcademicRecordsTest extends TestCase
         ]);
         $this->assertSame('Nombre importado', $perfilVinculado->fresh()->nombre);
         $this->assertDatabaseCount('users', 2);
+    }
+
+    public function test_student_csv_import_rejects_names_with_digits_or_over_255_characters(): void
+    {
+        Carrera::create(['nombre' => 'Sistemas', 'codigo' => 'SIS', 'activo' => true]);
+        $gestor = User::factory()->create(['rol' => 'gestor', 'activo' => true]);
+        $csv = "codigo,nombre,email,carrera,gestion\nEST-400,Ana 2 Pérez,,SIS,2026\n";
+
+        $this->actingAs($gestor)->post(route('estudiantes.importar'), [
+            'archivo' => UploadedFile::fake()->createWithContent('estudiantes.csv', $csv),
+        ])->assertRedirect()->assertSessionHasErrors('archivo');
+
+        $csv = "codigo,nombre,email,carrera,gestion\nEST-401,".str_repeat('A', 256).",,SIS,2026\n";
+        $this->post(route('estudiantes.importar'), [
+            'archivo' => UploadedFile::fake()->createWithContent('estudiantes.csv', $csv),
+        ])->assertRedirect()->assertSessionHasErrors('archivo');
+
+        $this->assertDatabaseCount('estudiantes', 0);
     }
 
     public function test_regular_user_cannot_manage_academic_records(): void

@@ -26,7 +26,7 @@
 
         <div class="catalog-tabs" aria-label="Proyectos disponibles">
             <a class="catalog-tab {{ $vista === 'activos' ? 'active' : '' }}" href="{{ route('proyectos.index', array_merge(request()->except(['page', 'vista']), ['vista' => 'activos'])) }}">
-                <i class="bi bi-folder2-open"></i> Proyectos activos <span>{{ $estadisticas['activos'] }}</span>
+                <i class="bi bi-folder2-open"></i> Proyectos <span>{{ $estadisticas['activos'] }}</span>
             </a>
         </div>
 

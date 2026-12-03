@@ -97,7 +97,7 @@ class DocenteController extends Controller
 
         return $request->validate([
             'codigo' => ['nullable', 'string', 'max:50', Rule::unique('docentes', 'codigo')->ignore($docente)],
-            'nombre' => ['required', 'string', 'max:255'],
+            'nombre' => ['required', 'string', 'max:255', 'regex:'.$this->patronNombre()],
             'email' => [
                 'nullable', 'email', 'max:255',
                 function (string $attribute, mixed $value, \Closure $fail) use ($request, $docente): void {
@@ -160,6 +160,14 @@ class DocenteController extends Controller
                     }
                 },
             ],
+        ], [
+            'nombre.regex' => 'El nombre solo puede contener letras, espacios, guiones y apóstrofes.',
         ]);
+    }
+
+    // Permite nombres con tildes, espacios, guiones, apóstrofes e iniciales.
+    private function patronNombre(): string
+    {
+        return '/^\p{L}[\p{L}\p{M} .\'’\-]*\p{L}$/u';
     }
 }

@@ -70,29 +70,6 @@ if (sidebar && sidebarToggle) {
     desktop.addEventListener('change', () => applySidebarState(savedPreference()));
 }
 
-// Aplica una pausa breve antes de enviar la búsqueda del catálogo.
-document.querySelectorAll('[data-catalog-filter-form]').forEach((form) => {
-    const searchInput = form.querySelector('[data-catalog-search-input]');
-    if (!searchInput) return;
-
-    let timer = null;
-    let composing = false;
-    const submitSearch = () => {
-        clearTimeout(timer);
-        timer = setTimeout(() => form.requestSubmit(), 500);
-    };
-
-    searchInput.addEventListener('compositionstart', () => {
-        composing = true;
-    });
-    searchInput.addEventListener('compositionend', () => {
-        composing = false;
-        submitSearch();
-    });
-    searchInput.addEventListener('input', () => {
-        if (!composing) submitSearch();
-    });
-});
 // Busca proyectos compatibles y valida la selección antes de comparar.
 document.querySelectorAll('[data-comparison-form]').forEach((form) => {
     const pickers = {
